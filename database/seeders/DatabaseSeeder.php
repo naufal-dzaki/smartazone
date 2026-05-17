@@ -13,13 +13,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            MountainManagementSeeder::class,
-        ]);
+        // $this->call([
+        //     MountainManagementSeeder::class,
+        // ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // User::factory()->create([
+        //     'name' => 'Test User',
+        //     'email' => 'test@example.com',
+        // ]);
+
+        $this->call([
+            MountainSeeder::class,
+            UserAdminSeeder::class,
+            MountainDeviceSeeder::class,
+            HikerBookingSeeder::class,
         ]);
     }
 }
