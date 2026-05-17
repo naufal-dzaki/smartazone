@@ -63,13 +63,13 @@
                         <label>Booking</label>
                         <select id="bookingSelect" name="booking_id" class="form-select" required>
                             <option value="">Pilih Booking</option>
-                            @foreach ($bookings as $b)
+                            @forelse ($bookings as $b)
                                 <option value="{{ $b->id }}" data-members='@json($b->members)'>
-                                    {{ $b->leader_name }} (Leader)
-                                    | {{ count($b->members) }} orang
-                                    | {{ $b->qr_code }}
+                                    {{ $b->leader_name }} (Leader) | Tim: {{ count($b->members) }} orang
                                 </option>
-                            @endforeach
+                            @empty
+                                <option value="" disabled class="text-danger">Tidak ada tim aktif (Semua belum/sudah Check-out)</option>
+                            @endforelse
                         </select>
                     </div>
 
@@ -87,10 +87,11 @@
                         <label>Device</label>
                         <select name="device_id" class="form-select" required>
                             <option value="">Pilih Device</option>
-                            @foreach ($devices as $d)
-                                <option value="{{ $d->id }}">Device #{{ $d->id }} (Battery
-                                    {{ $d->battery_level ?? 'N/A' }}%)</option>
-                            @endforeach
+                            @forelse ($devices as $d)
+                                <option value="{{ $d->id }}">Device #{{ $d->id }} (Battery {{ $d->battery_level ?? '0' }}%)</option>
+                            @empty
+                                <option value="" disabled class="text-danger">Semua Device sedang digunakan / Habis</option>
+                            @endforelse
                         </select>
                     </div>
                 </div>

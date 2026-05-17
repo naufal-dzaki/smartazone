@@ -8,15 +8,16 @@ use Illuminate\Support\Facades\DB;
 
 class HikerLinkController extends Controller
 {
-    public function index()
+public function index()
     {
         $mountainId = Auth::user()->mountain_id;
 
         $bookings = DB::table('mountain_bookings as b')
             ->join('users as u', 'b.user_id', '=', 'u.id')
             ->where('b.mountain_id', $mountainId)
+            ->where('b.status', 'checked_in') 
             ->select('b.id', 'b.members', 'b.mountain_id', 'b.qr_code', 'b.team_size',
-                    'u.name as leader_name', 'u.phone as leader_phone', 'u.email as leader_email')
+                    'u.name as leader_name', 'u.phone as leader_phone', 'u.email as leader_email', 'u.nik as leader_nik') // Ambil NIK leader
             ->orderByDesc('b.id')
             ->get()
             ->map(function ($b) {
@@ -25,15 +26,21 @@ class HikerLinkController extends Controller
                     'name'      => $b->leader_name ?? 'Unknown',
                     'email'     => $b->leader_email ?? null,
                     'phone'     => $b->leader_phone ?? null,
-                    'nik'       => null,
+                    'nik'       => $b->leader_nik ?? null,
                     'is_leader' => true,
                 ];
                 $b->members = array_merge([$leader], $members);
                 return $b;
             });
 
+        $activeDeviceIds = DB::table('mountain_hiker_status')
+            ->where('mountain_id', $mountainId)
+            ->where('status', 'active')
+            ->pluck('device_id');
+
         $devices = DB::table('mountain_devices')
             ->where('mountain_id', $mountainId)
+            ->whereNotIn('id', $activeDeviceIds)
             ->select('id', 'battery_level')
             ->orderBy('id')
             ->get();
