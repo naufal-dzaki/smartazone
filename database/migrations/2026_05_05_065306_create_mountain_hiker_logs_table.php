@@ -17,7 +17,7 @@ return new class extends Migration
             $table->integer('heart_rate')->nullable();
             $table->integer('spo2')->nullable();
             $table->integer('stress_level')->nullable();
-            $table->double('latitude')->nullable(); // ✅ TYPO FIXED
+            $table->double('latitude')->nullable();
             $table->double('longitude')->nullable();
             $table->timestamp('timestamp')->nullable();
             $table->timestamps();
