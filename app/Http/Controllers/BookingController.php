@@ -167,7 +167,8 @@ class BookingController extends Controller
             ->where('id', $id)
             ->update([
                 'checkin_time' => now(),
-                'status' => 'checked_in'
+                'status' => 'checked_in',
+                'updated_at' => now()
             ]);
 
         return response()->json([
@@ -179,11 +180,32 @@ class BookingController extends Controller
 
     public function checkout($id)
     {
+        $booking = DB::table('mountain_bookings')->where('id', $id)->first();
+
+        $durationMinutes = $booking->total_duration_minutes;
+        $checkoutTime = now();
+
+        if ($booking->checkin_time) {
+            $checkinTime = Carbon::parse($booking->checkin_time);
+            $durationMinutes = $checkinTime->diffInMinutes($checkoutTime);
+        }
+
         DB::table('mountain_bookings')
             ->where('id', $id)
             ->update([
-                'checkout_time' => now(),
-                'status' => 'completed'
+                'checkout_time' => $checkoutTime,
+                'total_duration_minutes' => $durationMinutes, 
+                'status' => 'completed',
+                'updated_at' => now()
+            ]);
+
+        DB::table('mountain_hiker_status')
+            ->where('booking_id', $id)
+            ->where('status', 'active')
+            ->update([
+                'status' => 'inactive',     
+                'ended_at' => now(),        
+                'updated_at' => now()
             ]);
 
         return response()->json([

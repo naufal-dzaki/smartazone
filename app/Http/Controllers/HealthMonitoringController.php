@@ -14,179 +14,180 @@ class HealthMonitoringController extends Controller
         return view('dashboard.pages.health-monitoring.index');
     }
 
-public function getData(Request $request)
-{
-    $mountainId = Auth::user()->mountain_id;
-    $search = $request->get('search', '');
-    $start = $request->get('start', 0);
-    $length = $request->get('length', 10);
+    public function getData(Request $request)
+    {
+        $mountainId = Auth::user()->mountain_id;
+        $search = $request->get('search', '');
+        $start = $request->get('start', 0);
+        $length = $request->get('length', 10);
 
-    $allowedColumns = [
-        'hl.timestamp',
-        'u.name',
-        'u.email',
-        'm.name',
-        'hl.heart_rate',
-        'hl.spo2',
-        'hl.stress_level'
-    ];
-
-    $orderColumn = $request->get('order_column', 'hl.timestamp');
-    if (!in_array($orderColumn, $allowedColumns)) {
-        $orderColumn = 'hl.timestamp';
-    }
-
-    $orderDir = $request->get('order_dir', 'desc');
-
-    // Subquery untuk mendapatkan log terbaru per device
-    $subquery = DB::table('mountain_hiker_logs as hl')
-        ->select(
-            'hl.device_id',
-            DB::raw('MAX(hl.timestamp) as latest_time')
-        )
-        ->groupBy('hl.device_id');
-
-    $baseQuery = DB::table('mountain_bookings as mb')
-        ->join('mountain_hiker_status as hs', 'mb.id', '=', 'hs.booking_id')
-        ->join('mountain_devices as d', 'hs.device_id', '=', 'd.id')
-        ->leftJoinSub($subquery, 'latest', function ($join) {
-            $join->on('d.id', '=', 'latest.device_id');
-        })
-        ->leftJoin('mountain_hiker_logs as hl', function ($join) {
-            $join->on('d.id', '=', 'hl.device_id')
-                ->on('hl.timestamp', '=', 'latest.latest_time');
-        })
-        ->join('users as u', 'mb.user_id', '=', 'u.id')
-        ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
-        ->when($mountainId, fn($q) => $q->where('mb.mountain_id', $mountainId))
-        ->where('mb.status', 'active')
-        ->select(
-            'mb.id as booking_id',
-            'u.name as user_name',
+        $allowedColumns = [
+            'hl.timestamp',
+            'u.name',
             'u.email',
-            'm.name as mountain_name',
-            DB::raw('COALESCE(hl.heart_rate, 0) as heart_rate'),
-            DB::raw('COALESCE(hl.spo2, 0) as spo2'),
-            DB::raw('COALESCE(hl.stress_level, 0) as stress_level'),
-            DB::raw('hl.timestamp as timestamp')
-        );
-
-    if ($search !== '') {
-        $baseQuery->where(function ($q) use ($search) {
-            $q->where('u.name', 'like', "%{$search}%")
-                ->orWhere('u.email', 'like', "%{$search}%")
-                ->orWhere('m.name', 'like', "%{$search}%");
-        });
-    }
-
-    $totalRecords = (clone $baseQuery)->distinct('mb.id')->count('mb.id');
-
-    $logs = $baseQuery
-        ->orderBy($orderColumn, $orderDir)
-        ->skip($start)
-        ->take($length)
-        ->get();
-
-    $data = $logs->map(function ($log) {
-        return [
-            'user_name' => $log->user_name,
-            'email' => $log->email,
-            'mountain_name' => $log->mountain_name,
-            'heart_rate' => $log->heart_rate > 0 ? "{$log->heart_rate} bpm" : '-',
-            'spo2' => $log->spo2 > 0 ? "{$log->spo2}%" : '-',
-            'stress_level' => $log->stress_level > 0 ? $log->stress_level : '-',
-            'timestamp' => $log->timestamp
-                ? \Carbon\Carbon::parse($log->timestamp)->format('d/m/Y H:i:s')
-                : '-',
-            'health_status' => $this->getHealthStatus($log->heart_rate, $log->spo2, $log->stress_level),
-            'booking_id' => $log->booking_id
-        ];
-    });
-
-    return response()->json([
-        'draw' => intval($request->get('draw', 1)),
-        'recordsTotal' => $totalRecords,
-        'recordsFiltered' => $totalRecords,
-        'data' => $data
-    ]);
-}
-
-
-  public function getHealthStats()
-{
-    $mountainId = Auth::user()->mountain_id;
-
-    $subquery = DB::table('mountain_hiker_logs as hl')
-        ->select(
-            'hl.device_id',
-            DB::raw('MAX(hl.timestamp) as latest_time')
-        )
-        ->groupBy('hl.device_id');
-
-    $baseBookings = DB::table('mountain_bookings as mb')
-        ->join('mountain_hiker_status as hs', 'mb.id', '=', 'hs.booking_id')
-        ->join('mountain_devices as d', 'hs.device_id', '=', 'd.id')
-        ->leftJoinSub($subquery, 'latest', function ($join) {
-            $join->on('d.id', '=', 'latest.device_id');
-        })
-        ->leftJoin('mountain_hiker_logs as hl', function ($join) {
-            $join->on('d.id', '=', 'hl.device_id')
-                ->on('hl.timestamp', '=', 'latest.latest_time');
-        })
-        ->when($mountainId, fn($q) => $q->where('mb.mountain_id', $mountainId))
-        ->where('mb.status', 'active');
-
-    $totalActiveHikers = (clone $baseBookings)
-        ->distinct('mb.id')
-        ->count('mb.id');
-
-    $criticalHikers = (clone $baseBookings)
-        ->where(function ($q) {
-            $q->where('hl.heart_rate', '>', 120)
-                ->orWhere('hl.heart_rate', '<', 50)
-                ->orWhere('hl.spo2', '<', 90)
-                ->orWhere('hl.stress_level', '>', 7);
-        })
-        ->distinct('mb.id')
-        ->count('mb.id');
-
-    $recentAlerts = (clone $baseBookings)
-        ->join('users as u', 'mb.user_id', '=', 'u.id')
-        ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
-        ->select(
-            'u.name as user_name',
-            'm.name as mountain_name',
+            'm.name',
             'hl.heart_rate',
             'hl.spo2',
-            'hl.stress_level',
-            'hl.timestamp'
-        )
-        ->where(function ($q) {
-            $q->where('hl.heart_rate', '>', 120)
-                ->orWhere('hl.heart_rate', '<', 50)
-                ->orWhere('hl.spo2', '<', 90)
-                ->orWhere('hl.stress_level', '>', 7);
-        })
-        ->where('hl.timestamp', '>=', now()->subHour())
-        ->orderByDesc('hl.timestamp')
-        ->limit(10)
-        ->get();
+            'hl.stress_level'
+        ];
 
-    return response()->json([
-        'total_active' => $totalActiveHikers,
-        'critical_hikers' => $criticalHikers,
-        'recent_alerts' => $recentAlerts->count(),
-        'alert_details' => $recentAlerts
-    ]);
-}
+        $orderColumn = $request->get('order_column', 'hl.timestamp');
+        if (!in_array($orderColumn, $allowedColumns)) {
+            $orderColumn = 'hl.timestamp';
+        }
 
+        $orderDir = $request->get('order_dir', 'desc');
+
+        // Subquery untuk mendapatkan log terbaru per device
+        $subquery = DB::table('mountain_hiker_logs as hl')
+            ->select(
+                'hl.device_id',
+                DB::raw('MAX(hl.timestamp) as latest_time')
+            )
+            ->groupBy('hl.device_id');
+
+        $baseQuery = DB::table('mountain_bookings as mb')
+            ->join('mountain_hiker_status as hs', 'mb.id', '=', 'hs.booking_id')
+            ->join('mountain_devices as d', 'hs.device_id', '=', 'd.id')
+            ->leftJoinSub($subquery, 'latest', function ($join) {
+                $join->on('d.id', '=', 'latest.device_id');
+            })
+            ->leftJoin('mountain_hiker_logs as hl', function ($join) {
+                $join->on('d.id', '=', 'hl.device_id')
+                    ->on('hl.timestamp', '=', 'latest.latest_time');
+            })
+            ->join('users as u', 'mb.user_id', '=', 'u.id')
+            ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
+            ->when($mountainId, fn($q) => $q->where('mb.mountain_id', $mountainId))
+            ->where('mb.status', 'checked_in') 
+            ->where('hs.status', 'active')
+            ->select(
+                'mb.id as booking_id',
+                'u.name as user_name',
+                'u.email',
+                'm.name as mountain_name',
+                DB::raw('COALESCE(hl.heart_rate, 0) as heart_rate'),
+                DB::raw('COALESCE(hl.spo2, 0) as spo2'),
+                DB::raw('COALESCE(hl.stress_level, 0) as stress_level'),
+                DB::raw('hl.timestamp as timestamp')
+            );
+
+        if ($search !== '') {
+            $baseQuery->where(function ($q) use ($search) {
+                $q->where('u.name', 'like', "%{$search}%")
+                    ->orWhere('u.email', 'like', "%{$search}%")
+                    ->orWhere('m.name', 'like', "%{$search}%");
+            });
+        }
+
+        $totalRecords = (clone $baseQuery)->distinct('mb.id')->count('mb.id');
+
+        $logs = $baseQuery
+            ->orderBy($orderColumn, $orderDir)
+            ->skip($start)
+            ->take($length)
+            ->get();
+
+        $data = $logs->map(function ($log) {
+            return [
+                'user_name' => $log->user_name,
+                'email' => $log->email,
+                'mountain_name' => $log->mountain_name,
+                'heart_rate' => $log->heart_rate > 0 ? "{$log->heart_rate} bpm" : '-',
+                'spo2' => $log->spo2 > 0 ? "{$log->spo2}%" : '-',
+                'stress_level' => $log->stress_level > 0 ? $log->stress_level : '-',
+                'timestamp' => $log->timestamp
+                    ? \Carbon\Carbon::parse($log->timestamp)->format('d/m/Y H:i:s')
+                    : '-',
+                'health_status' => $this->getHealthStatus($log->heart_rate, $log->spo2, $log->stress_level),
+                'booking_id' => $log->booking_id
+            ];
+        });
+
+        return response()->json([
+            'draw' => intval($request->get('draw', 1)),
+            'recordsTotal' => $totalRecords,
+            'recordsFiltered' => $totalRecords,
+            'data' => $data
+        ]);
+    }
+
+    public function getHealthStats()
+    {
+        $mountainId = Auth::user()->mountain_id;
+
+        $subquery = DB::table('mountain_hiker_logs as hl')
+            ->select(
+                'hl.device_id',
+                DB::raw('MAX(hl.timestamp) as latest_time')
+            )
+            ->groupBy('hl.device_id');
+
+        $baseBookings = DB::table('mountain_bookings as mb')
+            ->join('mountain_hiker_status as hs', 'mb.id', '=', 'hs.booking_id')
+            ->join('mountain_devices as d', 'hs.device_id', '=', 'd.id')
+            ->leftJoinSub($subquery, 'latest', function ($join) {
+                $join->on('d.id', '=', 'latest.device_id');
+            })
+            ->leftJoin('mountain_hiker_logs as hl', function ($join) {
+                $join->on('d.id', '=', 'hl.device_id')
+                    ->on('hl.timestamp', '=', 'latest.latest_time');
+            })
+            ->when($mountainId, fn($q) => $q->where('mb.mountain_id', $mountainId))
+            ->where('mb.status', 'checked_in')
+            ->where('hs.status', 'active');
+
+        $totalActiveHikers = (clone $baseBookings)
+            ->distinct('mb.id')
+            ->count('mb.id');
+
+        $criticalHikers = (clone $baseBookings)
+            ->where(function ($q) {
+                $q->where('hl.heart_rate', '>', 120)
+                    ->orWhere('hl.heart_rate', '<', 50)
+                    ->orWhere('hl.spo2', '<', 90)
+                    ->orWhere('hl.stress_level', '>', 7);
+            })
+            ->distinct('mb.id')
+            ->count('mb.id');
+
+        $recentAlerts = (clone $baseBookings)
+            ->join('users as u', 'mb.user_id', '=', 'u.id')
+            ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
+            ->select(
+                'u.name as user_name',
+                'm.name as mountain_name',
+                'hl.heart_rate',
+                'hl.spo2',
+                'hl.stress_level',
+                'hl.timestamp'
+            )
+            ->where(function ($q) {
+                $q->where('hl.heart_rate', '>', 120)
+                    ->orWhere('hl.heart_rate', '<', 50)
+                    ->orWhere('hl.spo2', '<', 90)
+                    ->orWhere('hl.stress_level', '>', 7);
+            })
+            ->where('hl.timestamp', '>=', now()->subHour())
+            ->orderByDesc('hl.timestamp')
+            ->limit(10)
+            ->get();
+
+        return response()->json([
+            'total_active' => $totalActiveHikers,
+            'critical_hikers' => $criticalHikers,
+            'recent_alerts' => $recentAlerts->count(), 
+            'alert_details' => $recentAlerts
+        ]);
+    }
 
     public function getHikerHealth($bookingId)
     {
         $healthData = DB::table('mountain_hiker_logs as hl')
-            ->join('mountain_bookings as mb', 'hl.booking_id', '=', 'mb.id')
+            ->join('mountain_hiker_status as hs', 'hl.hiker_status_id', '=', 'hs.id')
+            ->join('mountain_bookings as mb', 'hs.booking_id', '=', 'mb.id')
             ->join('users as u', 'mb.user_id', '=', 'u.id')
-            ->join('mountains as m', 'hl.mountain_id', '=', 'm.id')
+            ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
             ->select(
                 'u.name as user_name',
                 'u.email',
@@ -194,9 +195,11 @@ public function getData(Request $request)
                 'hl.heart_rate',
                 'hl.spo2',
                 'hl.stress_level',
-                'hl.timestamp'
+                'hl.timestamp',
+                'hl.latitude',
+                'hl.longitude'
             )
-            ->where('hl.booking_id', $bookingId)
+            ->where('hs.booking_id', $bookingId)
             ->orderBy('hl.timestamp', 'desc')
             ->limit(48)
             ->get();
@@ -220,24 +223,33 @@ public function getData(Request $request)
             'latest_reading' => [
                 'heart_rate' => $latest->heart_rate,
                 'spo2' => $latest->spo2,
-                'stress_level' => $latest->stress_level,
-                'timestamp' => $latest->timestamp
+                'body_temperature' => $latest->stress_level, 
+                'timestamp' => $latest->timestamp,
+                'latitude' => $latest->latitude,
+                'longitude' => $latest->longitude
             ],
             'averages' => [
                 'heart_rate' => round($avgHeartRate, 1),
                 'spo2' => round($avgSpo2, 1),
-                'stress_level' => round($avgStress, 1)
+                'body_temperature' => round($avgStress, 1)
             ],
-            'readings' => $healthData
+            'readings' => $healthData->map(function($item) {
+                return [
+                    'timestamp' => $item->timestamp,
+                    'heart_rate' => $item->heart_rate,
+                    'body_temperature' => $item->stress_level, 
+                ];
+            })
         ]);
     }
 
     public function getChartData($bookingId)
     {
-        $data = DB::table('mountain_hiker_logs')
-            ->select('heart_rate', 'spo2', 'stress_level', 'timestamp')
-            ->where('booking_id', $bookingId)
-            ->orderBy('timestamp', 'desc')
+        $data = DB::table('mountain_hiker_logs as hl')
+            ->join('mountain_hiker_status as hs', 'hl.hiker_status_id', '=', 'hs.id')
+            ->select('hl.heart_rate', 'hl.spo2', 'hl.stress_level as body_temperature', 'hl.timestamp')
+            ->where('hs.booking_id', $bookingId)
+            ->orderBy('hl.timestamp', 'desc')
             ->limit(48)
             ->get()
             ->reverse()

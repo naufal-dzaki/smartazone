@@ -157,22 +157,31 @@
         </div>
 
         <!-- Health Detail Modal -->
-        <div class="modal fade" id="healthDetailModal" tabindex="-1" aria-labelledby="healthDetailModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog modal-xl">
+        <div class="modal fade" id="healthDetailModal" tabindex="-1" aria-labelledby="healthDetailModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="healthDetailModalLabel">Health Monitoring Details</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title text-white" id="healthDetailModalLabel">
+                            <i class="ri-heart-pulse-line me-2"></i> Hiker Health & Location Details
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body">
-                        <div id="healthDetails">
-                            <!-- Details will be loaded here -->
+                    <div class="modal-body p-4">
+                        
+                        <div id="healthDetails" class="mb-4">
+                            <div class="text-center mt-3">
+                                <div class="spinner-border text-primary"></div>
+                                <p class="mt-2 text-muted">Memuat data...</p>
+                            </div>
                         </div>
+
+                        <div id="healthMapContainer" style="height: 450px; width: 100%; border-radius: 8px; overflow: hidden;" class="border shadow-sm">
+                            </div>
+
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger" id="sendAlertBtn">
-                            <i class="ri-alarm-warning-line me-1"></i>Send Alert
+                            <i class="ri-alarm-warning-line me-1"></i> Send Emergency Alert
                         </button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     </div>
@@ -200,24 +209,33 @@
 
 @push('scripts')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-    <script>
+    <script src="https://js.pusher.com/8.2/pusher.min.js"></script> <script>
         $(document).ready(function() {
             let currentPage = 1;
             let itemsPerPage = 10;
             let searchTerm = '';
             let totalRecords = 0;
-            let refreshInterval;
 
-            loadHealthData();
+            loadHealthData(false);
             loadStats();
             loadHealthAlerts();
 
-            // Auto-refresh every 30 seconds
-            refreshInterval = setInterval(function() {
-                loadHealthData();
+            Pusher.logToConsole = false;
+            const pusher = new Pusher("{{ env('PUSHER_APP_KEY') }}", {
+                cluster: "{{ env('PUSHER_APP_CLUSTER') }}",
+                forceTLS: true
+            });
+
+            const mountainId = "{{ auth()->user()->mountain_id }}";
+            const healthChannel = pusher.subscribe(`mountain-health.${mountainId}`);
+
+            healthChannel.bind('health.updated', function (data) {
+                console.log('📡 Data kesehatan baru masuk via Pusher!');
+                
+                loadHealthData(true); 
                 loadStats();
                 loadHealthAlerts();
-            }, 30000);
+            });
 
             let searchTimeout;
             $('#searchInput').on('keyup', function() {
@@ -229,8 +247,9 @@
                 }, 500);
             });
 
-            function loadHealthData() {
-                showLoading();
+            function loadHealthData(isSilent = false) {
+                if (!isSilent) showLoading();
+
                 $.ajax({
                     url: '{{ route('health.getData') }}',
                     type: 'GET',
@@ -242,10 +261,11 @@
                         order_dir: 'desc'
                     },
                     success: function(response) {
-                        hideLoading();
+                        if (!isSilent) hideLoading();
                         totalRecords = response.recordsTotal;
+                        
                         if (response.data && response.data.length > 0) {
-                            renderTable(response.data);
+                            renderTable(response.data, isSilent); // Kirim flag isSilent ke render
                             renderPagination();
                             updateTableInfo();
                             $('#noDataMessage').hide();
@@ -326,18 +346,22 @@
                 $('#healthAlertsContainer').html(html);
             }
 
-            function renderTable(data) {
+            function renderTable(data, isSilent) {
                 let html = '';
+                
+                if (!isSilent) {
+                    $('#healthTable tbody').empty();
+                }
+
                 data.forEach(function(health) {
                     let statusBadge = getHealthStatusBadge(health.health_status);
                     let heartRateColor = getVitalColor(health.heart_rate, 'heart_rate');
                     let temperatureColor = getVitalColor(health.body_temperature, 'temperature');
 
-                    html += `
-                    <tr>
+                    let rowContent = `
                         <td>
                             <i class="icon-base ri ri-user-3-line icon-22px text-info me-3"></i>
-                            <div>
+                            <div class="d-inline-block align-middle">
                                 <span class="fw-medium">${health.user_name}</span><br>
                                 <small class="text-muted">${health.email}</small>
                             </div>
@@ -349,52 +373,44 @@
                         <td>
                             <span class="badge ${heartRateColor} fw-medium">
                                 <i class="ri-heart-pulse-line me-1"></i>
-                                ${health.heart_rate} bpm
+                                <span class="vital-value">${health.heart_rate}</span>
                             </span>
                         </td>
                         <td>
                             <span class="badge ${temperatureColor} fw-medium">
                                 <i class="ri-temp-hot-line me-1"></i>
-                                ${health.body_temperature}°C
+                                <span class="vital-value">${health.body_temperature}°C</span>
                             </span>
                         </td>
                         <td>
                             <span class="badge bg-label-info fw-medium">
                                 <i class="ri-drop-line me-1"></i>
-                                ${health.spo2}%
+                                ${health.spo2}
                             </span>
                         </td>
                         <td>${statusBadge}</td>
+                        <td><small class="text-muted">${health.timestamp}</small></td>
                         <td>
-                            <small class="text-muted">${health.timestamp}</small>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewHealthDetails(${health.booking_id})">View</button>
                         </td>
-                        <td>
-                            <div class="dropdown">
-                                <button type="button" class="btn p-0 dropdown-toggle hide-arrow shadow-none" data-bs-toggle="dropdown">
-                                    <i class="icon-base ri ri-more-2-line icon-18px"></i>
-                                </button>
-                                <div class="dropdown-menu">
-                                    <a class="dropdown-item" href="javascript:void(0);" onclick="viewHealthDetails(${health.booking_id})">
-                                        <i class="icon-base ri ri-eye-line icon-18px me-2"></i>
-                                        View Details
-                                    </a>
-                                    <a class="dropdown-item" href="javascript:void(0);" onclick="viewHealthChart(${health.booking_id})">
-                                        <i class="icon-base ri ri-line-chart-line icon-18px me-2"></i>
-                                        View Chart
-                                    </a>
-                                    ${health.health_status === 'critical' ? `
-                                            <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="sendEmergencyAlert(${health.booking_id})">
-                                                <i class="icon-base ri ri-alarm-warning-line icon-18px me-2"></i>
-                                                Send Alert
-                                            </a>
-                                            ` : ''}
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                    `;
+
+                    if (isSilent) {
+                        let existingRow = $(`#hiker-row-${health.booking_id}`);
+                        
+                        if (existingRow.length) {
+                            existingRow.html(rowContent);
+                        } else {
+                            $('#healthTable tbody').append(`<tr id="hiker-row-${health.booking_id}">${rowContent}</tr>`);
+                        }
+                    } else {
+                        html += `<tr id="hiker-row-${health.booking_id}">${rowContent}</tr>`;
+                    }
                 });
-                $('#healthTable tbody').html(html);
+
+                if (!isSilent && html !== '') {
+                    $('#healthTable tbody').html(html);
+                }
             }
 
             function getHealthStatusBadge(status) {
@@ -437,19 +453,125 @@
                 return 'ri-error-warning-line';
             }
 
+            let healthMap = null;
+            let healthVectorLayer = null;
+
             window.viewHealthDetails = function(bookingId) {
+                $('#healthDetails').html('<div class="text-center mt-5"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Memuat data...</p></div>');
+                
+                $('#sendAlertBtn').off('click').on('click', function() {
+                    sendEmergencyAlert(bookingId);
+                });
+
                 $.ajax({
-                    url: `/health/${bookingId}`,
+                    url: `/dashboard/health/${bookingId}`,
                     type: 'GET',
                     success: function(response) {
                         renderHealthDetails(response);
+                        
                         $('#healthDetailModal').modal('show');
+                        
+                        $('#healthDetailModal').off('shown.bs.modal').on('shown.bs.modal', function () {
+                            initHealthMap(response.latest_reading.latitude, response.latest_reading.longitude);
+                        });
                     },
-                    error: function(xhr, status, error) {
+                    error: function(xhr) {
+                        console.error(xhr.responseText);
                         alert('Error loading health details. Please try again.');
                     }
                 });
             };
+
+            function renderHealthDetails(data) {
+                let detailsHtml = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted fw-bold border-bottom pb-2">Hiker Information</h6>
+                            <p class="mb-1"><strong>Name:</strong> ${data.hiker_info.name}</p>
+                            <p class="mb-1"><strong>Email:</strong> ${data.hiker_info.email}</p>
+                            <p class="mb-1"><strong>Mountain:</strong> ${data.hiker_info.mountain}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted fw-bold border-bottom pb-2">Recent Readings</h6>
+                            <div class="table-responsive" style="max-height: 150px; overflow-y: auto;">
+                                <table class="table table-sm table-striped">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>HR</th>
+                                            <th>Temp</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                `;
+
+                data.readings.slice(0, 5).forEach(function(reading) {
+                    detailsHtml += `
+                        <tr>
+                            <td>${new Date(reading.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</td>
+                            <td class="text-danger fw-medium">${reading.heart_rate} bpm</td>
+                            <td class="text-warning fw-medium">${reading.body_temperature}°C</td>
+                        </tr>
+                    `;
+                });
+
+                detailsHtml += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                $('#healthDetails').html(detailsHtml);
+            }
+
+            function initHealthMap(lat, lon) {
+                if (!lat || !lon) {
+                    $('#healthMapContainer').html('<div class="d-flex h-100 justify-content-center align-items-center bg-light text-muted"><p>Tidak ada data lokasi (GPS tidak aktif)</p></div>');
+                    return;
+                }
+
+                const lonFloat = parseFloat(lon);
+                const latFloat = parseFloat(lat);
+
+                if (healthMap) {
+                    healthMap.setTarget(null);
+                    healthMap = null;
+                }
+
+                // Buat titik lokasi pendaki
+                const feature = new ol.Feature({
+                    geometry: new ol.geom.Point(ol.proj.fromLonLat([lonFloat, latFloat]))
+                });
+
+                healthVectorLayer = new ol.layer.Vector({
+                    source: new ol.source.Vector({ features: [feature] }),
+                    style: new ol.style.Style({
+                        image: new ol.style.Icon({
+                            src: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
+                            anchor: [0.5, 1],
+                            scale: 0.08
+                        })
+                    })
+                });
+
+                // Render Peta
+                healthMap = new ol.Map({
+                    target: 'healthMapContainer',
+                    layers: [
+                        new ol.layer.Tile({ source: new ol.source.OSM() }),
+                        healthVectorLayer
+                    ],
+                    view: new ol.View({
+                        center: ol.proj.fromLonLat([lonFloat, latFloat]),
+                        zoom: 15
+                    }),
+                    controls: []
+                });
+                
+                setTimeout(() => { healthMap.updateSize(); }, 200);
+            }
 
             window.viewHealthChart = function(bookingId) {
                 // This would open a chart modal showing health trends
@@ -481,88 +603,6 @@
                 loadHealthAlerts();
             };
 
-            function renderHealthDetails(data) {
-                let statusClass = data.current_status === 'critical' ? 'danger' :
-                    data.current_status === 'warning' ? 'warning' : 'success';
-
-                let detailsHtml = `
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Current Status</h6>
-                                <h3 class="text-${statusClass} text-capitalize">${data.current_status}</h3>
-                                <small class="text-muted">Last Update: ${new Date(data.latest_reading.timestamp).toLocaleString()}</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Heart Rate</h6>
-                                <h3 class="text-primary">
-                                    <i class="ri-heart-pulse-line me-1"></i>
-                                    ${data.latest_reading.heart_rate} bpm
-                                </h3>
-                                <small class="text-muted">Avg: ${data.averages.heart_rate} bpm</small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Body Temperature</h6>
-                                <h3 class="text-info">
-                                    <i class="ri-temp-hot-line me-1"></i>
-                                    ${data.latest_reading.body_temperature}°C
-                                </h3>
-                                <small class="text-muted">Avg: ${data.averages.body_temperature}°C</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <hr>
-                <div class="row">
-                    <div class="col-md-6">
-                        <h6 class="text-muted">Hiker Information</h6>
-                        <p><strong>Name:</strong> ${data.hiker_info.name}</p>
-                        <p><strong>Email:</strong> ${data.hiker_info.email}</p>
-                        <p><strong>Mountain:</strong> ${data.hiker_info.mountain}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <h6 class="text-muted">Recent Readings</h6>
-                        <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th>Time</th>
-                                        <th>HR</th>
-                                        <th>Temp</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-            `;
-
-                data.readings.forEach(function(reading) {
-                    detailsHtml += `
-                    <tr>
-                        <td><small>${new Date(reading.timestamp).toLocaleTimeString()}</small></td>
-                        <td><small>${reading.heart_rate} bpm</small></td>
-                        <td><small>${reading.body_temperature}°C</small></td>
-                    </tr>
-                `;
-                });
-
-                detailsHtml += `
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-                $('#healthDetails').html(detailsHtml);
-            }
 
             // Pagination and other utility functions (same as previous examples)
             function renderPagination() {

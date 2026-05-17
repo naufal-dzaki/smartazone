@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Exception;
-use Illuminate\Validation\Rule;
+use App\Events\HealthLogUpdated;
 
 class SensorController extends Controller
 {
@@ -90,6 +90,7 @@ class SensorController extends Controller
             'latitude'     => 'nullable|numeric|between:-90,90',
             'longitude'    => 'nullable|numeric|between:-180,180',
             'timestamp'    => 'nullable|date',
+            'battery_level'=> 'nullable|numeric|min:0|max:100', 
         ]);
 
         if ($validator->fails()) {
@@ -115,15 +116,16 @@ class SensorController extends Controller
             }
 
             $logId = DB::table('mountain_hiker_logs')->insertGetId([
-                'device_id'    => $validated['device_id'],
-                'heart_rate'   => $validated['heart_rate'] ?? null,
-                'stress_level' => $validated['stress_level'] ?? null,
-                'spo2'         => $validated['spo2'] ?? null,
-                'latitude'     => $validated['latitude'] ?? null,
-                'longitude'    => $validated['longitude'] ?? null,
-                'timestamp'    => $validated['timestamp'] ?? now(),
-                'created_at'   => now(),
-                'updated_at'   => now(),
+                'device_id'       => $validated['device_id'],
+                'hiker_status_id' => $active->id,
+                'heart_rate'      => $validated['heart_rate'] ?? null,
+                'stress_level'    => $validated['stress_level'] ?? null,
+                'spo2'            => $validated['spo2'] ?? null,
+                'latitude'        => $validated['latitude'] ?? null,
+                'longitude'       => $validated['longitude'] ?? null,
+                'timestamp'       => $validated['timestamp'] ?? now(),
+                'created_at'      => now(),
+                'updated_at'      => now(),
             ]);
 
             if ($request->has('battery_level')) {
@@ -131,6 +133,8 @@ class SensorController extends Controller
                     ->where('id', $validated['device_id'])
                     ->update(['battery_level' => $request->battery_level, 'updated_at' => now()]);
             }
+
+            event(new HealthLogUpdated($active->mountain_id));
 
             $data = DB::table('mountain_hiker_logs')->where('id', $logId)->first();
 
