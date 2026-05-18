@@ -1,4 +1,34 @@
-- name: Deploy ke VPS via SSH
+name: Deploy SmartAzone dengan Docker
+
+on:
+  push:
+    branches: ["main"]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: naufal-dzaki/smartazone
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Login to GitHub Container Registry (GHCR)
+        run: |
+          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build Docker image
+        run: |
+          docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
+
+      - name: Push image to GHCR
+        run: |
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Deploy ke VPS via SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -6,11 +36,11 @@
           key: ${{ secrets.SSH_KEY }}
           script: |
             cd /var/www/smartazone
-
+            
             echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
             
             docker compose pull
-            
+
             docker create --name temp_php ghcr.io/naufal-dzaki/smartazone:latest
 
             docker cp temp_php:/var/www/public ./public
