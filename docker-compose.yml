@@ -1,8 +1,6 @@
-version: "3.8"
-
 services:
     php:
-        build: .
+        image: ghcr.io/naufal-dzaki/smartazone:latest
         container_name: laravel-php
         volumes:
             - .:/var/www
@@ -27,17 +25,17 @@ services:
         container_name: laravel-mysql
         restart: unless-stopped
         environment:
-            MYSQL_DATABASE: smartazone
-            MYSQL_ROOT_PASSWORD: root
-            MYSQL_USER: root
-            MYSQL_PASSWORD: root
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
         volumes:
             - dbdata:/var/lib/mysql
         networks:
             - laravel
 
     queue:
-        build: .
+        image: ghcr.io/naufal-dzaki/smartazone:latest
         container_name: laravel-queue
         command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
         volumes:

@@ -1,8 +1,12 @@
-name: Deploy Laravel with Docker
+name: Deploy SmartAzone dengan Docker
 
 on:
   push:
     branches: ["main"]
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: naufal-dzaki/smartazone
 
 jobs:
   deploy:
@@ -12,26 +16,31 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Login to Docker registry
+      - name: Login to GitHub Container Registry (GHCR)
         run: |
-          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login -u "${{ secrets.REGISTRY_USER }}" --password-stdin
+          echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
 
       - name: Build Docker image
         run: |
-          docker build -t ${{ secrets.REGISTRY_USER }}/smartazone-app:latest .
+          docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
 
-      - name: Push image
+      - name: Push image to GHCR
         run: |
-          docker push ${{ secrets.REGISTRY_USER }}/smartazone-app:latest
-      - name: Deploy to VPS via SSH
+          docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Deploy ke VPS via SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            cd /var/www/laravel-app
-            docker login -u "${{ secrets.REGISTRY_USER }}" -p "${{ secrets.REGISTRY_TOKEN }}"
+            cd /apps/smartazone
+
+            echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            
             docker compose pull
+            
             docker compose up -d --force-recreate
-            docker system prune -f
+            
+            docker system prune -af
