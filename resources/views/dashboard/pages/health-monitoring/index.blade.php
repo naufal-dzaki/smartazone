@@ -535,9 +535,10 @@
                 let defaultLat = -7.3337212;
                 let defaultLon = 112.7883247;
 
-                // Jika lat/lon tidak ada atau bernilai 0/'0', gunakan default
-                let finalLat = (!lat || lat == 0 || lat == '0') ? defaultLat : lat;
-                let finalLon = (!lon || lon == 0 || lon == '0') ? defaultLon : lon;
+                let isInvalidLocation = (!lat || lat == 0 || lat == '0' || !lon || lon == 0 || lon == '0');
+
+                let finalLat = isInvalidLocation ? defaultLat : lat;
+                let finalLon = isInvalidLocation ? defaultLon : lon;
 
                 const lonFloat = parseFloat(finalLon);
                 const latFloat = parseFloat(finalLat);
