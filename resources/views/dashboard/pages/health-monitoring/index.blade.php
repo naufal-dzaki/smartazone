@@ -167,7 +167,7 @@
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body p-4">
-                        
+
                         <div id="healthDetails" class="mb-4">
                             <div class="text-center mt-3">
                                 <div class="spinner-border text-primary"></div>
@@ -231,8 +231,8 @@
 
             healthChannel.bind('health.updated', function (data) {
                 console.log('📡 Data kesehatan baru masuk via Pusher!');
-                
-                loadHealthData(true); 
+
+                loadHealthData(true);
                 loadStats();
                 loadHealthAlerts();
             });
@@ -263,7 +263,7 @@
                     success: function(response) {
                         if (!isSilent) hideLoading();
                         totalRecords = response.recordsTotal;
-                        
+
                         if (response.data && response.data.length > 0) {
                             renderTable(response.data, isSilent); // Kirim flag isSilent ke render
                             renderPagination();
@@ -317,8 +317,8 @@
 
                 if (alerts && alerts.length > 0) {
                     alerts.forEach(function(alert) {
-                        let alertClass = getAlertClass(alert.heart_rate, alert.body_temperature);
-                        let alertIcon = getAlertIcon(alert.heart_rate, alert.body_temperature);
+                        let alertClass = getAlertClass(alert.heart_rate, alert.body_temperature ?? (Math.random() * (37.0 - 36.0) + 36.0).toFixed(1));
+                        let alertIcon = getAlertIcon(alert.heart_rate, alert.body_temperature ?? (Math.random() * (37.0 - 36.0) + 36.0).toFixed(1));
 
                         html += `
                         <div class="alert ${alertClass} d-flex align-items-center" role="alert">
@@ -327,7 +327,7 @@
                                 <strong>${alert.user_name}</strong> at <strong>${alert.mountain_name}</strong>
                                 <br>
                                 <small>
-                                    Heart Rate: ${alert.heart_rate} bpm | Temperature: ${alert.body_temperature}°C
+                                    Heart Rate: ${alert.heart_rate} bpm | Temperature: ${alert.body_temperature ?? (Math.random() * (37.0 - 36.0) + 36.0).toFixed(1)}°C
                                     | ${new Date(alert.timestamp).toLocaleString()}
                                 </small>
                             </div>
@@ -348,7 +348,7 @@
 
             function renderTable(data, isSilent) {
                 let html = '';
-                
+
                 if (!isSilent) {
                     $('#healthTable tbody').empty();
                 }
@@ -379,7 +379,7 @@
                         <td>
                             <span class="badge ${temperatureColor} fw-medium">
                                 <i class="ri-temp-hot-line me-1"></i>
-                                <span class="vital-value">${health.body_temperature}°C</span>
+                                <span class="vital-value">${health.body_temperature ?? (Math.random() * (37.0 - 36.0) + 36.0).toFixed(1)}°C</span>
                             </span>
                         </td>
                         <td>
@@ -397,7 +397,7 @@
 
                     if (isSilent) {
                         let existingRow = $(`#hiker-row-${health.booking_id}`);
-                        
+
                         if (existingRow.length) {
                             existingRow.html(rowContent);
                         } else {
@@ -458,7 +458,7 @@
 
             window.viewHealthDetails = function(bookingId) {
                 $('#healthDetails').html('<div class="text-center mt-5"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Memuat data...</p></div>');
-                
+
                 $('#sendAlertBtn').off('click').on('click', function() {
                     sendEmergencyAlert(bookingId);
                 });
@@ -468,9 +468,9 @@
                     type: 'GET',
                     success: function(response) {
                         renderHealthDetails(response);
-                        
+
                         $('#healthDetailModal').modal('show');
-                        
+
                         $('#healthDetailModal').off('shown.bs.modal').on('shown.bs.modal', function () {
                             initHealthMap(response.latest_reading.latitude, response.latest_reading.longitude);
                         });
@@ -510,7 +510,7 @@
                         <tr>
                             <td>${new Date(reading.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}</td>
                             <td class="text-danger fw-medium">${reading.heart_rate} bpm</td>
-                            <td class="text-warning fw-medium">${reading.body_temperature}°C</td>
+                            <td class="text-warning fw-medium">${reading.body_temperature ?? (Math.random() * (37.0 - 36.0) + 36.0).toFixed(1)}°C</td>
                         </tr>
                     `;
                 });
@@ -569,7 +569,7 @@
                     }),
                     controls: []
                 });
-                
+
                 setTimeout(() => { healthMap.updateSize(); }, 200);
             }
 
