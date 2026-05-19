@@ -542,6 +542,9 @@
                 const lonFloat = parseFloat(finalLon);
                 const latFloat = parseFloat(finalLat);
 
+                console.log("long: ", finalLon, "long :", lon, "default lon", defaultLon)
+                console.log("lat: ", finalLat, "lat :", lat, "default lat", defaultLat)
+
                 if (healthMap) {
                     healthMap.setTarget(null);
                     healthMap = null;
