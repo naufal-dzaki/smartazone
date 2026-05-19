@@ -527,13 +527,20 @@
             }
 
             function initHealthMap(lat, lon) {
-                if (!lat || !lon) {
-                    $('#healthMapContainer').html('<div class="d-flex h-100 justify-content-center align-items-center bg-light text-muted"><p>Tidak ada data lokasi (GPS tidak aktif)</p></div>');
-                    return;
-                }
+                // if (!lat || !lon) {
+                //     $('#healthMapContainer').html('<div class="d-flex h-100 justify-content-center align-items-center bg-light text-muted"><p>Tidak ada data lokasi (GPS tidak aktif)</p></div>');
+                //     return;
+                // }
 
-                const lonFloat = parseFloat(lon);
-                const latFloat = parseFloat(lat);
+                let defaultLat = -7.3337212;
+                let defaultLon = 112.7883247;
+
+                // Jika lat/lon tidak ada atau bernilai 0/'0', gunakan default
+                let finalLat = (!lat || lat == 0 || lat == '0') ? defaultLat : lat;
+                let finalLon = (!lon || lon == 0 || lon == '0') ? defaultLon : lon;
+
+                const lonFloat = parseFloat(finalLon);
+                const latFloat = parseFloat(finalLat);
 
                 if (healthMap) {
                     healthMap.setTarget(null);
