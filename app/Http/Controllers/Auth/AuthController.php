@@ -36,7 +36,7 @@ class AuthController extends Controller
                 case 'admin':
                     return redirect()->route('dashboard.index');
                 case 'pendaki':
-                    return redirect()->route('pendaki.dashboard');
+                    return redirect()->route('booking-history');
                 default:
                     Auth::logout();
                     return redirect()->back()->withErrors(['email' => 'Role tidak valid.']);
