@@ -67,11 +67,11 @@
                     Silakan masuk atau daftar untuk melihat riwayat pemesanan Anda.
                 </p>
                 <div class="flex flex-col gap-3 w-full max-w-xs">
-                    <a href="{{ route('login') }}"
+                    <a href="{{ route('auth') }}"
                         class="w-full py-3.5 bg-[#1B4965] text-white text-sm font-bold uppercase tracking-wider rounded-full hover:bg-[#153a51] transition-colors shadow-lg shadow-[#1B4965]/20">
                         Masuk
                     </a>
-                    <a href="{{ route('register') }}"
+                    <a href="{{ route('auth') }}"
                         class="w-full py-3.5 bg-white text-[#1B4965] border border-[#1B4965]/20 text-sm font-bold uppercase tracking-wider rounded-full hover:bg-neutral-50 transition-colors">
                         Daftar
                     </a>
