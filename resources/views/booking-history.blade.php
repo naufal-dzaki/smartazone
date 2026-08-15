@@ -89,11 +89,17 @@
                         $isCancelled = $booking->status === 'cancelled';
                         $startDate = \Carbon\Carbon::parse($booking->start_time)->format('d M Y');
                         $endDate = \Carbon\Carbon::parse($booking->end_time)->format('d M Y');
+
+                        $start = \Carbon\Carbon::parse($booking->start_time);
+                        $end = \Carbon\Carbon::parse($booking->end_time);
+                        $nights = $start->diffInDays($end);
+                        $days = $nights + 1;
+                        $durationText = $days . ' Hari ' . $nights . ' Malam';
                     @endphp
 
                     <div class="group bg-white rounded-2xl border border-neutral-200 p-6 hover:border-[#1B4965] transition-all duration-100 opacity-0 animate-enter cursor-pointer shadow-sm hover:shadow-md"
                         style="animation-delay: {{ $index * 0.1 + 0.2 }}s;"
-                        onclick="openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', {{ $booking->total_duration_minutes ?? 0 }}, {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }})">
+                        onclick="openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }})">
 
                         <!-- Header: Name & Status -->
                         <div class="flex justify-between items-start mb-6">
@@ -135,12 +141,7 @@
                             <div class="space-y-1">
                                 <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Durasi</p>
                                 <p class="text-xs font-semibold text-neutral-900">
-                                    @php
-                                        $start = \Carbon\Carbon::parse($booking->start_time);
-                                        $end = \Carbon\Carbon::parse($booking->end_time);
-                                        $days = $start->diffInDays($end);
-                                    @endphp
-                                    {{ $days }} Hari
+                                    {{ $durationText }}
                                 </p>
                             </div>
 
@@ -314,6 +315,7 @@
                 document.getElementById('modalCheckOut').textContent = end;
                 document.getElementById('modalBookingId').textContent = `#ARJ-2025-${String(id).padStart(3, '0')}`;
                 document.getElementById('modalTeamSize').textContent = `${teamSize} Pendaki`;
+                document.getElementById('modalDuration').textContent = durationText;
 
                 // Update Download Button Link
                 const downloadBtn = document.getElementById('downloadTicketBtn');

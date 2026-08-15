@@ -193,7 +193,7 @@
 
                         <!-- Equipment Button -->
                         <button id="equipmentBtn" disabled
-                            class="w-full group bg-white border border-neutral-200 rounded-2xl p-5 flex items-center justify-between hover:border-[#1B4965] transition-all duration-300 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-neutral-200 disabled:hover:shadow-none">
+                            class="hidden w-full group bg-white border border-neutral-200 rounded-2xl p-5 flex items-center justify-between hover:border-[#1B4965] transition-all duration-300 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-neutral-200 disabled:hover:shadow-none">
                             <div class="flex items-center gap-4">
                                 <div
                                     class="w-10 h-10 rounded-full bg-[#1B4965]/5 flex items-center justify-center text-[#1B4965] group-hover:bg-[#1B4965] group-hover:text-white transition-colors">
@@ -229,7 +229,7 @@
                                     <span class="text-neutral-500">Biaya Pendaki (<span id="climberDisplay">1</span>x)</span>
                                     <span id="climberFee" class="font-semibold text-neutral-900">Rp 0</span>
                                 </div>
-                                <div class="flex justify-between items-center text-sm">
+                                <div class="hidden justify-between items-center text-sm">
                                     <span class="text-neutral-500">Peralatan</span>
                                     <span id="equipmentFee" class="font-semibold text-neutral-900">Rp 0</span>
                                 </div>
