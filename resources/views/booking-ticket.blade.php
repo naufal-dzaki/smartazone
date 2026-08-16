@@ -96,11 +96,7 @@
                 <div
                     class="w-48 h-48 bg-neutral-900 p-4 rounded-xl flex items-center justify-center shrink-0 print:bg-white print:border-2 print:border-neutral-900">
                     <!-- Placeholder QR -->
-                    <svg class="w-full h-full text-white print:text-neutral-900" viewBox="0 0 24 24"
-                        fill="currentColor">
-                        <path
-                            d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13-2h3v2h-3v-2zm-3 2h2v2h-2v-2zm3 3h3v2h-3v-2zm-3 0h-3v3h2v-1h1v-2z" />
-                    </svg>
+                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(150)->generate($booking->id) !!}
                 </div>
             </div>
         </div>

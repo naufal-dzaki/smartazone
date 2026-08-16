@@ -57,6 +57,12 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [BookingController::class, 'dashboardIndex'])
                 ->name('bookings.index');
 
+            Route::post('/{id}/approve', [BookingController::class, 'approve'])
+                ->name('bookings.approve');
+
+            Route::post('/scan', [BookingController::class, 'scanQr'])
+                ->name('bookings.scan');
+
             Route::get('/data', [BookingController::class, 'getData'])
                 ->name('bookings.getData');
 
@@ -145,10 +151,15 @@ Route::get('/', function () {
 
 Route::get('/auth', function () {
     return view('auth');
-});
+})->name('auth');
 
 Route::prefix('booking')->group(function() {
     Route::get('/', [BookingController::class, 'index'])->name('booking.index');
+
+    Route::get('/{id}/payment', [BookingController::class, 'payment'])
+        ->name('booking.payment');
+
+    Route::get('/{id}/qr', [BookingController::class, 'generateQr'])->name('booking.qr');
 
     Route::post('', [BookingController::class, 'booking'])->name('booking.store');
     Route::get('/{id}/ticket', [BookingController::class, 'downloadTicket'])->name('booking.ticket');

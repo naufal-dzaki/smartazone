@@ -84,9 +84,11 @@
             <div class="px-6 mt-8 space-y-6">
                 @forelse ($bookings as $index => $booking)
                     @php
+                        $isPending = $booking->status === 'pending';
                         $isActive = $booking->status === 'active';
                         $isCompleted = $booking->status === 'completed';
                         $isCancelled = $booking->status === 'cancelled';
+                        $isCheckedIn = $booking->status === 'checked_in';
                         $startDate = \Carbon\Carbon::parse($booking->start_time)->format('d M Y');
                         $endDate = \Carbon\Carbon::parse($booking->end_time)->format('d M Y');
 
@@ -111,7 +113,11 @@
                                     Booking ID: #BRO-2025-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}
                                 </p>
                             </div>
-                            @if ($isActive)
+                            @if ($isPending)
+                                <span class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold uppercase tracking-wider rounded-full border border-blue-200 shadow-sm">
+                                    Pending
+                                </span>
+                            @elseif ($isActive)
                                 <span
                                     class="px-3 py-1 bg-[#FFD166]/10 text-[#FFD166] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#FFD166]/20">
                                     Aktif
@@ -163,14 +169,35 @@
                         <div class="flex gap-3 pt-4 border-t border-neutral-100">
                             <button
                                 class="flex-1 py-2.5 bg-neutral-50 text-neutral-600 text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-100 transition-colors"
-                                onclick="event.stopPropagation(); openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', {{ $booking->total_duration_minutes ?? 0 }}, {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }})">
+                                onclick="event.stopPropagation(); openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }})">
                                 Lihat Detail
                             </button>
-                            <a href="{{ route('hiker-history.tracking-route', $booking->id) }}"
-                                onclick="event.stopPropagation()"
-                                class="flex-1 py-2.5 bg-[#1B4965] text-white text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#153a51] transition-colors text-center">
-                                Pelacakan Langsung
-                            </a>
+
+                            @if ($isPending)
+                                <a href="{{ route('booking.payment', $booking->id) }}"
+                                    onclick="event.stopPropagation()"
+                                    class="flex-1 py-2.5 bg-[#FFD166] text-[#1B4965] text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#F4C453] transition-colors text-center">
+                                    Selesaikan Pembayaran
+                                </a>
+                            @elseif ($isActive)
+                                <a href="{{ route('booking.ticket', $booking->id) }}"
+                                    target="_blank"
+                                    onclick="event.stopPropagation()"
+                                    class="flex-1 py-2.5 bg-[#1B4965] text-white text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#153a51] transition-colors text-center">
+                                    Tampilkan QR Tiket
+                                </a>
+                            @elseif ($isCheckedIn)
+                                <a href="{{ route('hiker-history.tracking-route', $booking->id) }}"
+                                    onclick="event.stopPropagation()"
+                                    class="flex-1 py-2.5 bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#1DA851] transition-colors text-center">
+                                    Pelacakan Langsung
+                                </a>
+                            @elseif ($isCompleted)
+                                <button onclick="event.stopPropagation();"
+                                    class="flex-1 py-2.5 border border-neutral-200 text-neutral-400 text-[10px] font-bold uppercase tracking-wider rounded-xl cursor-default text-center">
+                                    Pendakian Selesai
+                                </button>
+                            @endif
                         </div>
                     </div>
                 @empty
@@ -271,10 +298,7 @@
                         <div
                             class="w-52 h-52 bg-white rounded-xl flex items-center justify-center border border-neutral-100">
                             <!-- Placeholder QR -->
-                            <svg class="w-36 h-36 text-neutral-900" viewBox="0 0 24 24" fill="currentColor">
-                                <path
-                                    d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13-2h3v2h-3v-2zm-3 2h2v2h-2v-2zm3 3h3v2h-3v-2zm-3 0h-3v3h2v-1h1v-2z" />
-                            </svg>
+                            <img id="modalQrImage" src="" alt="QR Code" class="w-36 h-36 object-contain">
                         </div>
                         <p class="text-[10px] text-neutral-400 font-mono mt-2" id="modalBookingId"></p>
                     </div>
@@ -307,7 +331,7 @@
                 });
             });
 
-            function openBookingDetail(id, name, start, end, status, duration, rating, teamSize) {
+            function openBookingDetail(id, name, start, end, status, durationText, rating, teamSize) {
                 const modal = document.getElementById('bookingDetailModal');
                 document.getElementById('modalMountainName').textContent = name;
                 document.getElementById('modalDateRange').textContent = `${start} — ${end}`;
@@ -316,6 +340,7 @@
                 document.getElementById('modalBookingId').textContent = `#ARJ-2025-${String(id).padStart(3, '0')}`;
                 document.getElementById('modalTeamSize').textContent = `${teamSize} Pendaki`;
                 document.getElementById('modalDuration').textContent = durationText;
+                document.getElementById('modalQrImage').src = `/booking/${id}/qr`;
 
                 // Update Download Button Link
                 const downloadBtn = document.getElementById('downloadTicketBtn');
@@ -323,36 +348,32 @@
                     window.open(`/booking/${id}/ticket`, '_blank');
                 };
 
-                // Calculate days from duration (assuming duration is in minutes)
-                // Or better, calculate from dates if available, but here we use the passed duration for simplicity if it represents total time
-                // However, the duration passed is total_duration_minutes.
-                // Let's approximate days based on 24h or use the dates if parsed.
-                // Since we have start and end strings, let's use the duration minutes to show hours or days.
-                // The previous code showed hours. Let's show Days if > 24h.
-
-                const hours = duration / 60;
-                if (hours > 24) {
-                    const days = Math.ceil(hours / 24);
-                    document.getElementById('modalDuration').textContent = `${days} Hari`;
-                } else {
-                    document.getElementById('modalDuration').textContent = `${Math.round(hours)} Jam`;
-                }
+                document.getElementById('modalDuration').textContent = durationText;
 
                 const badge = document.getElementById('modalStatusBadge');
-                if (status === 'active') {
+                // const downloadBtn = document.getElementById('downloadTicketBtn');
+
+                if (status === 'pending') {
+                    badge.textContent = 'Menunggu Pembayaran';
+                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-500/20 text-blue-200 border border-blue-500/30';
+                    downloadBtn.style.display = 'none';
+                } else if (status === 'active') {
                     badge.textContent = 'Active';
-                    badge.className =
-                        'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#FFD166] text-[#1B4965]';
+                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#FFD166] text-[#1B4965]';
+                    downloadBtn.style.display = 'block';
                 } else if (status === 'completed') {
                     badge.textContent = 'Completed';
-                    badge.className =
-                        'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-white text-[#1B4965]';
+                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-white text-[#1B4965]';
+                    downloadBtn.style.display = 'block';
                 } else {
                     badge.textContent = 'Cancelled';
-                    badge.className =
-                        'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-white/20 text-white';
+                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-white/20 text-white';
+                    downloadBtn.style.display = 'none';
                 }
 
+                downloadBtn.onclick = function() {
+                    window.open(`/booking/${id}/ticket`, '_blank');
+                };
                 const ratingSection = document.getElementById('modalRatingSection');
                 if (rating > 0) {
                     ratingSection.classList.remove('hidden');

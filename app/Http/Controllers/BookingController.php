@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class BookingController extends Controller
 {
@@ -40,14 +41,14 @@ class BookingController extends Controller
 
         $totalDurationMinutes = $return_date->diffInMinutes($hike_date);
 
-        DB::table('mountain_bookings')->insert([
+        $bookingId = DB::table('mountain_bookings')->insertGetId([
             'user_id' => $userId,
             'mountain_id' => $mountainId,
             'hike_date' => $hike_date->toDateString(),
             'return_date' => $return_date->toDateString(),
             'team_size' => $teamSize,
             'members' => json_encode($members),
-            'status' => 'active',
+            'status' => 'pending',
             'qr_code' => '',
             'checkin_time' => null,
             'checkout_time' => null,
@@ -56,7 +57,54 @@ class BookingController extends Controller
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('booking-history')->with('success', 'Booking berhasil dibuat.');
+        return redirect()->route('booking.payment', $bookingId)->with('success', 'Booking berhasil dibuat. Silakan selesaikan pembayaran.');
+    }
+
+    public function payment($id)
+    {
+        $booking = DB::table('mountain_bookings as mb')
+            ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
+            ->select('mb.*', 'm.name as mountain_name')
+            ->where('mb.id', $id)
+            ->where('mb.user_id', Auth::id())
+            ->first();
+
+        if (!$booking || $booking->status !== 'pending') {
+            return redirect()->route('booking-history');
+        }
+
+        $hike_date = Carbon::parse($booking->hike_date);
+        $return_date = Carbon::parse($booking->return_date);
+        $days = (int) ceil($hike_date->diffInDays($return_date));
+
+        $entranceFee = $days * 25000;
+        $climberFee = $booking->team_size * 150000;
+        $totalPrice = $entranceFee + $climberFee;
+
+        return view('booking-payment', compact('booking', 'totalPrice'));
+    }
+
+    public function approve($id)
+    {
+        $updated = DB::table('mountain_bookings')
+            ->where('id', $id)
+            ->where('status', 'pending')
+            ->update([
+                'status' => 'active',
+                'updated_at' => now()
+            ]);
+
+        if ($updated) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Pemesanan berhasil disetujui dan tiket telah aktif.'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Gagal menyetujui pemesanan. Data tidak ditemukan atau status bukan pending.'
+        ], 400);
     }
 
     public function downloadTicket($id)
@@ -194,7 +242,7 @@ class BookingController extends Controller
             ->where('id', $id)
             ->update([
                 'checkout_time' => $checkoutTime,
-                'total_duration_minutes' => $durationMinutes, 
+                'total_duration_minutes' => $durationMinutes,
                 'status' => 'completed',
                 'updated_at' => now()
             ]);
@@ -203,8 +251,8 @@ class BookingController extends Controller
             ->where('booking_id', $id)
             ->where('status', 'active')
             ->update([
-                'status' => 'inactive',     
-                'ended_at' => now(),        
+                'status' => 'inactive',
+                'ended_at' => now(),
                 'updated_at' => now()
             ]);
 
@@ -212,5 +260,49 @@ class BookingController extends Controller
             'success' => true,
             'message' => 'Pendaki berhasil check-out'
         ]);
+    }
+
+    public function generateQr($id)
+    {
+        $qr = QrCode::size(200)->margin(1)->generate((string) $id);
+        return response($qr)->header('Content-Type', 'image/svg+xml');
+    }
+
+    public function scanQr(Request $request)
+    {
+        $id = (int) $request->input('id');
+        $booking = DB::table('mountain_bookings')->where('id', $id)->first();
+
+        if (!$booking) {
+            return response()->json(['success' => false, 'message' => 'QR Code tidak valid atau data tidak ditemukan.']);
+        }
+
+        if ($booking->status === 'active') {
+            DB::table('mountain_bookings')->where('id', $id)->update([
+                'checkin_time' => now(),
+                'status' => 'checked_in',
+                'updated_at' => now()
+            ]);
+            return response()->json(['success' => true, 'message' => 'Berhasil CHECK-IN untuk Booking ID: #' . $id]);
+
+        } elseif ($booking->status === 'checked_in') {
+            $checkinTime = Carbon::parse($booking->checkin_time);
+            $durationMinutes = $checkinTime->diffInMinutes(now());
+
+            DB::table('mountain_bookings')->where('id', $id)->update([
+                'checkout_time' => now(),
+                'total_duration_minutes' => $durationMinutes,
+                'status' => 'completed',
+                'updated_at' => now()
+            ]);
+
+            DB::table('mountain_hiker_status')->where('booking_id', $id)->where('status', 'active')
+                ->update(['status' => 'inactive', 'ended_at' => now(), 'updated_at' => now()]);
+
+            return response()->json(['success' => true, 'message' => 'Berhasil CHECK-OUT untuk Booking ID: #' . $id]);
+
+        } else {
+            return response()->json(['success' => false, 'message' => 'Status tiket saat ini adalah: ' . strtoupper($booking->status) . '. Tidak dapat melakukan scan.']);
+        }
     }
 }

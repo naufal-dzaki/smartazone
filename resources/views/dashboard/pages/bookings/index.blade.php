@@ -9,6 +9,9 @@
                         <div class="card-header-elements">
                             <input type="text" id="searchInput" class="form-control" placeholder="Search hikers..."
                                 style="width: 250px;">
+                            <button class="btn btn-primary ms-3" data-bs-toggle="modal" data-bs-target="#scannerModal">
+                                <i class="ri-qr-scan-2-line me-1"></i> Scan QR
+                            </button>
                         </div>
                     </div>
                     <div class="table-responsive text-nowrap">
@@ -77,11 +80,30 @@
             </div>
         </footer>
 
+        <!-- Modal Scanner -->
+        <div class="modal fade" id="scannerModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Scan Tiket Pendaki</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="closeScanner"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <div id="reader" width="100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="content-backdrop fade"></div>
     </div>
 @endsection
 
 @push('scripts')
+<!-- 1. Panggil library scanner -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<!-- 2. Buka script JS -->
 <script>
     $(document).ready(function() {
         let currentPage = 1;
@@ -90,6 +112,7 @@
         let totalRecords = 0;
         let searchTimeout;
 
+        // Load data saat halaman pertama kali dibuka
         loadBookings();
 
         $('#searchInput').on('keyup', function() {
@@ -136,9 +159,6 @@
 
         function renderTable(data) {
             let html = '';
-
-            // Hitung nomor awal untuk halaman saat ini
-            // Rumus: ((Halaman saat ini - 1) * Jumlah data per halaman) + 1
             let rowNumber = (currentPage - 1) * itemsPerPage + 1;
 
             data.forEach(function(row) {
@@ -166,7 +186,7 @@
                         <td>${actionButtons}</td>
                     </tr>`;
 
-                rowNumber++; // Tambah nomor urut untuk baris berikutnya
+                rowNumber++;
             });
 
             $('#bookingsTable tbody').html(html);
@@ -177,6 +197,7 @@
             let statusText = status.replace('_', ' ').toUpperCase();
 
             switch (status) {
+                case 'pending':    badgeClass = 'bg-label-info'; break;
                 case 'active':     badgeClass = 'bg-label-warning'; break;
                 case 'checked_in': badgeClass = 'bg-label-success'; break;
                 case 'completed':  badgeClass = 'bg-label-primary'; break;
@@ -187,6 +208,11 @@
         }
 
         function getActionButtons(row) {
+            if (row.status === 'pending') {
+                return `<button class="btn btn-sm btn-info" onclick="approveBooking(${row.id})">
+                            <i class="ri-check-line me-1"></i> Approve
+                        </button>`;
+            }
             if (row.status === 'active') {
                 return `<button class="btn btn-sm btn-success" onclick="checkin(${row.id})">
                             <i class="ri-login-box-line me-1"></i> Check-in
@@ -199,6 +225,18 @@
             }
             return `<span class="text-muted small">Selesai</span>`;
         }
+
+        window.approveBooking = function(id) {
+            if (!confirm('Apakah Anda yakin pendaki sudah membayar dan ingin mengaktifkan tiket ini?')) return;
+
+            $.post(`/dashboard/bookings/${id}/approve`, { _token: '{{ csrf_token() }}' })
+                .done(function() {
+                    loadBookings();
+                })
+                .fail(function(xhr) {
+                    alert('Gagal menyetujui pemesanan.');
+                });
+        };
 
         window.checkin = function(id) {
             if (!confirm('Apakah Anda yakin ingin melakukan Check-in?')) return;
@@ -288,6 +326,55 @@
             $('#loadingSpinner').hide();
             $('#bookingsTable tbody').css('opacity', '1');
         }
+
+        // ==========================================
+        // LOGIKA SCANNER KAMERA
+        // ==========================================
+        let html5QrcodeScanner;
+
+        $('#scannerModal').on('shown.bs.modal', function () {
+            // Render kamera saat modal baru selesai terbuka
+            html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        });
+
+        $('#scannerModal').on('hidden.bs.modal', function () {
+            // Matikan kamera saat modal tertutup
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear().catch(error => {
+                    console.error("Gagal membersihkan scanner.", error);
+                });
+            }
+        });
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // 1. Matikan kamera agar tidak scan berkali-kali
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear();
+            }
+
+            // 2. Kirim data ID hasil scan ke Backend
+            $.post('{{ route("bookings.scan") }}', {
+                id: decodedText,
+                _token: '{{ csrf_token() }}'
+            })
+            .done(function(response) {
+                alert(response.message);
+                $('#scannerModal').modal('hide');
+                loadBookings(); // Refresh data tabel
+            })
+            .fail(function(xhr) {
+                alert(xhr.responseJSON?.message || 'Terjadi kesalahan saat memproses QR Code.');
+                $('#scannerModal').modal('hide');
+            });
+        }
+
+        function onScanFailure(error) {
+            // Dibiarkan kosong karena scanner akan error terus-menerus sebelum menemukan QR
+        }
+
     });
 </script>
 @endpush
