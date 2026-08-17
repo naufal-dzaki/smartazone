@@ -208,101 +208,105 @@ class BookingController extends Controller
         ]);
     }
 
-
-    public function checkin($id)
-    {
-        DB::table('mountain_bookings')
-            ->where('id', $id)
-            ->update([
-                'checkin_time' => now(),
-                'status' => 'checked_in',
-                'updated_at' => now()
-            ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Pendaki berhasil check-in'
-        ]);
-    }
-
-
-    public function checkout($id)
-    {
-        $booking = DB::table('mountain_bookings')->where('id', $id)->first();
-
-        $durationMinutes = $booking->total_duration_minutes;
-        $checkoutTime = now();
-
-        if ($booking->checkin_time) {
-            $checkinTime = Carbon::parse($booking->checkin_time);
-            $durationMinutes = $checkinTime->diffInMinutes($checkoutTime);
-        }
-
-        DB::table('mountain_bookings')
-            ->where('id', $id)
-            ->update([
-                'checkout_time' => $checkoutTime,
-                'total_duration_minutes' => $durationMinutes,
-                'status' => 'completed',
-                'updated_at' => now()
-            ]);
-
-        DB::table('mountain_hiker_status')
-            ->where('booking_id', $id)
-            ->where('status', 'active')
-            ->update([
-                'status' => 'inactive',
-                'ended_at' => now(),
-                'updated_at' => now()
-            ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Pendaki berhasil check-out'
-        ]);
-    }
-
     public function generateQr($id)
     {
         $qr = QrCode::size(200)->margin(1)->generate((string) $id);
         return response($qr)->header('Content-Type', 'image/svg+xml');
     }
 
-    public function scanQr(Request $request)
+    public function scanData($id)
     {
-        $id = (int) $request->input('id');
-        $booking = DB::table('mountain_bookings')->where('id', $id)->first();
+        $mountainId = Auth::user()->mountain_id;
+        $booking = DB::table('mountain_bookings as b')
+            ->join('users as u', 'b.user_id', '=', 'u.id')
+            ->select('b.*', 'u.name as leader_name', 'u.phone as leader_phone', 'u.nik as leader_nik')
+            ->where('b.id', $id)
+            ->where('b.mountain_id', $mountainId)
+            ->first();
 
         if (!$booking) {
-            return response()->json(['success' => false, 'message' => 'QR Code tidak valid atau data tidak ditemukan.']);
+            return response()->json(['success' => false, 'message' => 'Tiket tidak ditemukan / bukan untuk gunung ini.']);
         }
 
         if ($booking->status === 'active') {
-            DB::table('mountain_bookings')->where('id', $id)->update([
-                'checkin_time' => now(),
-                'status' => 'checked_in',
-                'updated_at' => now()
-            ]);
-            return response()->json(['success' => true, 'message' => 'Berhasil CHECK-IN untuk Booking ID: #' . $id]);
+            $today = now()->toDateString();
+            if ($booking->hike_date !== $today) {
+                $formattedDate = \Carbon\Carbon::parse($booking->hike_date)->format('d F Y');
+                return response()->json([
+                    'success' => false,
+                    'message' => "Check-in ditolak! Jadwal pendakian ini adalah untuk tanggal $formattedDate, bukan hari ini."
+                ]);
+            }
+
+            $members = json_decode($booking->members, true) ?: [];
+            $leader = [
+                'name' => $booking->leader_name, 'nik' => $booking->leader_nik, 'phone' => $booking->leader_phone, 'is_leader' => true
+            ];
+            array_unshift($members, $leader);
+
+            $activeDeviceIds = DB::table('mountain_hiker_status')->where('mountain_id', $mountainId)->where('status', 'active')->pluck('device_id');
+            $devices = DB::table('mountain_devices')->where('mountain_id', $mountainId)->whereNotIn('id', $activeDeviceIds)->select('id', 'battery_level')->get();
+
+            return response()->json(['success' => true, 'mode' => 'checkin', 'booking' => $booking, 'members' => $members, 'devices' => $devices]);
 
         } elseif ($booking->status === 'checked_in') {
             $checkinTime = Carbon::parse($booking->checkin_time);
             $durationMinutes = $checkinTime->diffInMinutes(now());
 
-            DB::table('mountain_bookings')->where('id', $id)->update([
-                'checkout_time' => now(),
-                'total_duration_minutes' => $durationMinutes,
-                'status' => 'completed',
-                'updated_at' => now()
-            ]);
+            $linkedDevices = DB::table('mountain_hiker_status as hs')
+                ->join('mountain_devices as d', 'hs.device_id', '=', 'd.id')
+                ->where('hs.booking_id', $id)->where('hs.status', 'active')
+                ->select('hs.hiker_name', 'd.id as device_id')
+                ->get();
 
-            DB::table('mountain_hiker_status')->where('booking_id', $id)->where('status', 'active')
-                ->update(['status' => 'inactive', 'ended_at' => now(), 'updated_at' => now()]);
-
-            return response()->json(['success' => true, 'message' => 'Berhasil CHECK-OUT untuk Booking ID: #' . $id]);
-
-        } else {
-            return response()->json(['success' => false, 'message' => 'Status tiket saat ini adalah: ' . strtoupper($booking->status) . '. Tidak dapat melakukan scan.']);
+            return response()->json(['success' => true, 'mode' => 'checkout', 'booking' => $booking, 'duration_minutes' => $durationMinutes, 'linked_devices' => $linkedDevices]);
         }
+
+        return response()->json(['success' => false, 'message' => 'Status tiket: ' . strtoupper($booking->status) . '. Tidak dapat diproses.']);
+    }
+
+    public function processCheckin(Request $request, $id)
+    {
+        $devicesAssigned = $request->input('devices', []);
+        $membersData = $request->input('members_data', []);
+
+        DB::table('mountain_bookings')->where('id', $id)->update([
+            'checkin_time' => now(), 'status' => 'checked_in', 'updated_at' => now()
+        ]);
+
+        $mountainId = Auth::user()->mountain_id;
+        $deviceAssignedCount = 0;
+
+        foreach ($devicesAssigned as $key => $deviceId) {
+            if (!empty($deviceId)) {
+                $member = $membersData[$key];
+                DB::table('mountain_hiker_status')->insert([
+                    'booking_id' => $id, 'mountain_id' => $mountainId, 'device_id' => $deviceId,
+                    'hiker_name' => $member['name'] ?? '', 'hiker_nik' => $member['nik'] ?? '', 'hiker_phone' => $member['phone'] ?? '',
+                    'status' => 'active', 'started_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+                ]);
+                $deviceAssignedCount++;
+            }
+        }
+
+        return response()->json(['success' => true, 'message' => "Berhasil Check-in! $deviceAssignedCount Device ditautkan."]);
+    }
+
+    public function processCheckout($id)
+    {
+        $booking = DB::table('mountain_bookings')->where('id', $id)->first();
+        if(!$booking) return response()->json(['success'=>false]);
+
+        $checkinTime = Carbon::parse($booking->checkin_time);
+        $durationMinutes = $checkinTime->diffInMinutes(now());
+
+        DB::table('mountain_bookings')->where('id', $id)->update([
+            'checkout_time' => now(), 'total_duration_minutes' => $durationMinutes, 'status' => 'completed', 'updated_at' => now()
+        ]);
+
+        DB::table('mountain_hiker_status')->where('booking_id', $id)->where('status', 'active')
+            ->update(['status' => 'inactive', 'ended_at' => now(), 'updated_at' => now()]);
+
+        return response()->json(['success' => true, 'message' => 'Berhasil Check-out. Semua device telah dilepas.']);
     }
 }

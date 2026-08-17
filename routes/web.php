@@ -60,8 +60,9 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{id}/approve', [BookingController::class, 'approve'])
                 ->name('bookings.approve');
 
-            Route::post('/scan', [BookingController::class, 'scanQr'])
-                ->name('bookings.scan');
+            Route::get('/{id}/scan-data', [BookingController::class, 'scanData'])->name('bookings.scan-data');
+            Route::post('/{id}/process-checkin', [BookingController::class, 'processCheckin'])->name('bookings.process-checkin');
+            Route::post('/{id}/process-checkout', [BookingController::class, 'processCheckout'])->name('bookings.process-checkout');
 
             Route::get('/data', [BookingController::class, 'getData'])
                 ->name('bookings.getData');
