@@ -22,13 +22,7 @@ class HealthMonitoringController extends Controller
         $length = $request->get('length', 10);
 
         $allowedColumns = [
-            'hl.timestamp',
-            'u.name',
-            'u.email',
-            'm.name',
-            'hl.heart_rate',
-            'hl.spo2',
-            'hl.stress_level'
+            'hl.timestamp', 'u.name', 'u.email', 'hl.heart_rate', 'hl.spo2', 'hl.stress_level'
         ];
 
         $orderColumn = $request->get('order_column', 'hl.timestamp');
@@ -38,7 +32,6 @@ class HealthMonitoringController extends Controller
 
         $orderDir = $request->get('order_dir', 'desc');
 
-        // Subquery untuk mendapatkan log terbaru per device
         $subquery = DB::table('mountain_hiker_logs as hl')
             ->select(
                 'hl.device_id',
@@ -57,15 +50,16 @@ class HealthMonitoringController extends Controller
                     ->on('hl.timestamp', '=', 'latest.latest_time');
             })
             ->join('users as u', 'mb.user_id', '=', 'u.id')
-            ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
             ->when($mountainId, fn($q) => $q->where('mb.mountain_id', $mountainId))
-            ->where('mb.status', 'checked_in') 
+            ->where('mb.status', 'checked_in')
             ->where('hs.status', 'active')
             ->select(
                 'mb.id as booking_id',
                 'u.name as user_name',
                 'u.email',
-                'm.name as mountain_name',
+                'mb.checkin_time',
+                'd.id as device_id',
+                'd.battery_level',
                 DB::raw('COALESCE(hl.heart_rate, 0) as heart_rate'),
                 DB::raw('COALESCE(hl.spo2, 0) as spo2'),
                 DB::raw('COALESCE(hl.stress_level, 0) as stress_level'),
@@ -76,7 +70,7 @@ class HealthMonitoringController extends Controller
             $baseQuery->where(function ($q) use ($search) {
                 $q->where('u.name', 'like', "%{$search}%")
                     ->orWhere('u.email', 'like', "%{$search}%")
-                    ->orWhere('m.name', 'like', "%{$search}%");
+                    ->orWhere('d.id', 'like', "%{$search}%");
             });
         }
 
@@ -89,10 +83,31 @@ class HealthMonitoringController extends Controller
             ->get();
 
         $data = $logs->map(function ($log) {
+            $durationStr = '-';
+            if ($log->checkin_time) {
+                $checkin = \Carbon\Carbon::parse($log->checkin_time);
+                $totalMinutes = (int) $checkin->diffInMinutes(now());
+
+                $days = floor($totalMinutes / (24 * 60));
+                $hours = floor(($totalMinutes % (24 * 60)) / 60);
+                $minutes = $totalMinutes % 60;
+
+                if ($days > 0) {
+                    $durationStr = "{$days} Hari {$hours} Jam";
+                } elseif ($hours > 0) {
+                    $durationStr = "{$hours} Jam {$minutes} Mnt";
+                } else {
+                    $durationStr = "{$minutes} Mnt";
+                }
+            }
+
             return [
                 'user_name' => $log->user_name,
                 'email' => $log->email,
-                'mountain_name' => $log->mountain_name,
+                'device_id' => $log->device_id,
+                'battery_level' => $log->battery_level,
+                'checkin_time' => $log->checkin_time ? \Carbon\Carbon::parse($log->checkin_time)->format('d M Y, H:i') : '-',
+                'duration' => $durationStr,
                 'heart_rate' => $log->heart_rate > 0 ? "{$log->heart_rate} bpm" : '-',
                 'spo2' => $log->spo2 > 0 ? "{$log->spo2}%" : '-',
                 'stress_level' => $log->stress_level > 0 ? $log->stress_level : '-',
@@ -176,7 +191,7 @@ class HealthMonitoringController extends Controller
         return response()->json([
             'total_active' => $totalActiveHikers,
             'critical_hikers' => $criticalHikers,
-            'recent_alerts' => $recentAlerts->count(), 
+            'recent_alerts' => $recentAlerts->count(),
             'alert_details' => $recentAlerts
         ]);
     }
@@ -223,7 +238,7 @@ class HealthMonitoringController extends Controller
             'latest_reading' => [
                 'heart_rate' => $latest->heart_rate,
                 'spo2' => $latest->spo2,
-                'body_temperature' => $latest->stress_level, 
+                'body_temperature' => $latest->stress_level,
                 'timestamp' => $latest->timestamp,
                 'latitude' => $latest->latitude,
                 'longitude' => $latest->longitude
@@ -237,7 +252,7 @@ class HealthMonitoringController extends Controller
                 return [
                     'timestamp' => $item->timestamp,
                     'heart_rate' => $item->heart_rate,
-                    'body_temperature' => $item->stress_level, 
+                    'body_temperature' => $item->stress_level,
                 ];
             })
         ]);

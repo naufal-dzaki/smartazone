@@ -98,7 +98,7 @@
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">
                             <i class="ri-heart-pulse-line text-primary me-2"></i>
-                            Health Monitoring Dashboard
+                            Hiker Monitoring Dashboard
                         </h5>
                         <div class="card-header-elements">
                             <input type="text" id="searchInput" class="form-control" placeholder="Search hikers..."
@@ -110,9 +110,10 @@
                             <thead>
                                 <tr>
                                     <th>Hiker</th>
-                                    <th>Mountain</th>
+                                    <th>Device & Baterai</th>
+                                    <th>Check-in & Durasi</th>
                                     <th>Heart Rate</th>
-                                    <th>Body Temperature</th>
+                                    <th>Body Temp</th>
                                     <th>Spo2</th>
                                     <th>Status</th>
                                     <th>Last Update</th>
@@ -367,8 +368,19 @@
                             </div>
                         </td>
                         <td>
-                            <i class="icon-base ri ri-mountain-line icon-22px text-success me-2"></i>
-                            ${health.mountain_name}
+                            <div class="d-flex align-items-center">
+                                <i class="ri-macbook-line text-primary icon-22px me-2"></i>
+                                <div>
+                                    <span class="fw-bold text-dark">Device #${health.device_id}</span><br>
+                                    <small class="${health.battery_level < 20 ? 'text-danger fw-bold' : 'text-success'}">
+                                        <i class="ri-battery-${health.battery_level < 20 ? 'low' : 'fill'}-line"></i> ${health.battery_level ?? 0}%
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="fw-medium">${health.checkin_time}</span><br>
+                            <small class="text-muted"><i class="ri-timer-line"></i> ${health.duration}</small>
                         </td>
                         <td>
                             <span class="badge ${heartRateColor} fw-medium">
@@ -391,7 +403,7 @@
                         <td>${statusBadge}</td>
                         <td><small class="text-muted">${health.timestamp}</small></td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary" onclick="viewHealthDetails(${health.booking_id})">View</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewHealthDetails(${health.booking_id})">Detail</button>
                         </td>
                     `;
 

@@ -35,18 +35,26 @@
                 </a>
             </li>
 
-            <li class="menu-item {{ Route::is('hikers.*') ? 'active' : '' }}">
+            <li class="menu-item {{ Route::is('sos.*') ? 'active' : '' }}">
+                <a href="{{ route('sos.index') }}" class="menu-link">
+                    <i class="menu-icon icon-base ri ri-alarm-warning-line"></i>
+                    <div data-i18n="SOS Monitoring">SOS Monitoring</div>
+                    <div class="badge rounded-pill bg-label-danger fs-tiny ms-auto">‼️</div>
+                </a>
+            </li>
+
+            {{-- <li class="menu-item {{ Route::is('hikers.*') ? 'active' : '' }}">
                 <a href="{{ route('hikers.index') }}" class="menu-link">
                     <i class="menu-icon icon-base ri ri-group-line"></i>
                     <div data-i18n="List Pendaki">Pendaki</div>
                     <div class="badge rounded-pill bg-label-info fs-tiny ms-auto">🧍‍♂️</div>
                 </a>
-            </li>
+            </li> --}}
 
             <li class="menu-item {{ Route::is('health.*') ? 'active' : '' }}">
                 <a href="{{ route('health.index') }}" class="menu-link">
                     <i class="menu-icon icon-base ri ri-heart-pulse-line"></i>
-                    <div data-i18n="Monitor Kesehatan">Monitor Kesehatan</div>
+                    <div data-i18n="Monitor Kesehatan">Monitoring Pendaki</div>
                     <div class="badge rounded-pill bg-label-warning fs-tiny ms-auto">🔬</div>
                 </a>
             </li>
@@ -67,13 +75,13 @@
                 </a>
             </li> --}}
 
-            <li class="menu-item {{ Route::is('equipment-rentals.*') ? 'active' : '' }}">
+            {{-- <li class="menu-item {{ Route::is('equipment-rentals.*') ? 'active' : '' }}">
                 <a href="{{ route('equipment-rentals.index') }}" class="menu-link">
                     <i class="menu-icon icon-base ri ri-tools-line"></i>
                     <div data-i18n="List Peminjaman Alat">Peminjaman Alat</div>
                     <div class="badge rounded-pill bg-label-warning fs-tiny ms-auto">🧰</div>
                 </a>
-            </li>
+            </li> --}}
 
             <li class="menu-item {{ Route::is('feedback.*') ? 'active' : '' }}">
                 <a href="{{ route('feedback.index') }}" class="menu-link">
@@ -83,29 +91,21 @@
                 </a>
             </li>
 
-            <li class="menu-item {{ Route::is('mountain_hikers.*') ? 'active' : '' }}">
+            {{-- <li class="menu-item {{ Route::is('mountain_hikers.*') ? 'active' : '' }}">
                 <a href="{{ route('mountain_hikers.index') }}" class="menu-link">
                     <i class="menu-icon icon-base ri ri-map-pin-line"></i>
                     <div data-i18n="Pendaki Aktif">Pendaki Aktif</div>
                     <div class="badge rounded-pill bg-label-info fs-tiny ms-auto">🗺️</div>
                 </a>
-            </li>
+            </li> --}}
 
-            <li class="menu-item {{ Route::is('hiker.*') ? 'active' : '' }}">
+            {{-- <li class="menu-item {{ Route::is('hiker.*') ? 'active' : '' }}">
                 <a href="{{ route('hiker.link') }}" class="menu-link">
                     <i class="menu-icon icon-base ri ri-smartphone-line"></i>
                     <div data-i18n="Hiker Devices">Hiker Devices</div>
                     <div class="badge rounded-pill bg-label-primary fs-tiny ms-auto">📱</div>
                 </a>
-            </li>
-
-            <li class="menu-item {{ Route::is('sos.*') ? 'active' : '' }}">
-                <a href="{{ route('sos.index') }}" class="menu-link">
-                    <i class="menu-icon icon-base ri ri-alarm-warning-line"></i>
-                    <div data-i18n="SOS Monitoring">SOS Monitoring</div>
-                    <div class="badge rounded-pill bg-label-danger fs-tiny ms-auto">‼️</div>
-                </a>
-            </li>
+            </li> --}}
 
         @elseif(Auth::user() && Auth::user()->user_type === 'superadmin')
             <li class="menu-item {{ Route::is('superadmin.mountains.*') ? 'active' : '' }}">
