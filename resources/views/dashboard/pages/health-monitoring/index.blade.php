@@ -484,7 +484,7 @@
                         $('#healthDetailModal').modal('show');
 
                         $('#healthDetailModal').off('shown.bs.modal').on('shown.bs.modal', function () {
-                            initHealthMap(response.latest_reading.latitude, response.latest_reading.longitude);
+                            initHealthMap(response.latest_reading.latitude, response.latest_reading.longitude, response.readings);
                         });
                     },
                     error: function(xhr) {
@@ -538,12 +538,7 @@
                 $('#healthDetails').html(detailsHtml);
             }
 
-            function initHealthMap(lat, lon) {
-                // if (!lat || !lon) {
-                //     $('#healthMapContainer').html('<div class="d-flex h-100 justify-content-center align-items-center bg-light text-muted"><p>Tidak ada data lokasi (GPS tidak aktif)</p></div>');
-                //     return;
-                // }
-
+            function initHealthMap(lat, lon, readingsData = []) {
                 let defaultLat = -7.3337212;
                 let defaultLon = 112.7883247;
 
@@ -555,31 +550,59 @@
                 const lonFloat = parseFloat(finalLon);
                 const latFloat = parseFloat(finalLat);
 
-                console.log("long: ", finalLon, "long :", lon, "default lon", defaultLon)
-                console.log("lat: ", finalLat, "lat :", lat, "default lat", defaultLat)
-
                 if (healthMap) {
                     healthMap.setTarget(null);
                     healthMap = null;
                 }
 
-                // Buat titik lokasi pendaki
-                const feature = new ol.Feature({
+                const pointFeature = new ol.Feature({
                     geometry: new ol.geom.Point(ol.proj.fromLonLat([lonFloat, latFloat]))
                 });
 
+                pointFeature.setStyle(new ol.style.Style({
+                    image: new ol.style.Icon({
+                        src: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
+                        anchor: [0.5, 1],
+                        scale: 0.08
+                    }),
+                    zIndex: 10
+                }));
+
+                let mapFeatures = [pointFeature];
+
+                if (readingsData && readingsData.length > 1) {
+                    let routeCoordinates = [];
+
+                    readingsData.forEach(item => {
+                        let plat = parseFloat(item.latitude);
+                        let plon = parseFloat(item.longitude);
+                        if (plat && plon && plat !== 0 && plon !== 0) {
+                            routeCoordinates.push(ol.proj.fromLonLat([plon, plat]));
+                        }
+                    });
+
+                    if (routeCoordinates.length > 1) {
+                        const lineFeature = new ol.Feature({
+                            geometry: new ol.geom.LineString(routeCoordinates)
+                        });
+
+                        lineFeature.setStyle(new ol.style.Style({
+                            stroke: new ol.style.Stroke({
+                                color: '#1B4965',
+                                width: 4,
+                                lineCap: 'round',
+                                lineJoin: 'round'
+                            })
+                        }));
+
+                        mapFeatures.push(lineFeature);
+                    }
+                }
+
                 healthVectorLayer = new ol.layer.Vector({
-                    source: new ol.source.Vector({ features: [feature] }),
-                    style: new ol.style.Style({
-                        image: new ol.style.Icon({
-                            src: "https://cdn-icons-png.flaticon.com/512/684/684908.png",
-                            anchor: [0.5, 1],
-                            scale: 0.08
-                        })
-                    })
+                    source: new ol.source.Vector({ features: mapFeatures })
                 });
 
-                // Render Peta
                 healthMap = new ol.Map({
                     target: 'healthMapContainer',
                     layers: [
@@ -588,12 +611,20 @@
                     ],
                     view: new ol.View({
                         center: ol.proj.fromLonLat([lonFloat, latFloat]),
-                        zoom: 15
+                        zoom: 16
                     }),
                     controls: []
                 });
 
-                setTimeout(() => { healthMap.updateSize(); }, 200);
+                if (mapFeatures.length > 1) {
+                    setTimeout(() => {
+                        const extent = healthVectorLayer.getSource().getExtent();
+                        healthMap.getView().fit(extent, { padding: [50, 50, 50, 50], maxZoom: 18 });
+                        healthMap.updateSize();
+                    }, 300);
+                } else {
+                    setTimeout(() => { healthMap.updateSize(); }, 200);
+                }
             }
 
             window.viewHealthChart = function(bookingId) {

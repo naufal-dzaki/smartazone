@@ -253,6 +253,8 @@ class HealthMonitoringController extends Controller
                     'timestamp' => $item->timestamp,
                     'heart_rate' => $item->heart_rate,
                     'body_temperature' => $item->stress_level,
+                    'latitude' => $item->latitude,
+                    'longitude' => $item->longitude
                 ];
             })
         ]);

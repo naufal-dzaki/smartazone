@@ -43,13 +43,10 @@ class HikerBookingSeeder extends Seeder
 
         $bookings = [];
 
-        // Tim Reno (Belum Check-in / active)
         $bookings[] = $this->generateBookingData($leadIds[0], $mountainId, 'active', ['Naufal', 'Bagas', 'Rozi', 'There', 'Aisyah']);
 
-        // Tim Aswin (Belum Check-in / active)
         $bookings[] = $this->generateBookingData($leadIds[1], $mountainId, 'active', ['Bilal', 'Angga', 'Zaki', 'Greedy']);
 
-        // Sisa 8 Tim Random (3 checked_in, 3 completed, 2 active)
         $statuses = ['checked_in', 'checked_in', 'checked_in', 'completed', 'completed', 'completed', 'active', 'active'];
 
         for ($i = 2; $i < 10; $i++) {
@@ -66,29 +63,53 @@ class HikerBookingSeeder extends Seeder
             if ($status === 'checked_in' && $deviceIndex < 3) {
                 $deviceId = $devices[$deviceIndex];
 
+                $startTime = $now->copy()->subHours(2);
+
                 $statusId = DB::table('mountain_hiker_status')->insertGetId([
                     'booking_id' => $bookingId,
                     'mountain_id' => $mountainId,
                     'device_id' => $deviceId,
                     'hiker_name' => $leads[$index]['name'],
                     'status' => 'active',
-                    'started_at' => $now->copy()->subHours(2),
+                    'started_at' => $startTime,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
 
-                DB::table('mountain_hiker_logs')->insert([
-                    'device_id' => $deviceId,
-                    'hiker_status_id' => $statusId,
-                    'heart_rate' => rand(85, 110),
-                    'spo2' => rand(95, 99),
-                    'stress_level' => rand(20, 50),
-                    'latitude' => -8.411,
-                    'longitude' => 116.457,
-                    'timestamp' => $now,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
+                $currentLat = -8.411000;
+                $currentLon = 116.457000;
+
+                $logCount = rand(20, 40);
+
+                $logsToInsert = [];
+                $logTime = $startTime->copy();
+
+                for ($j = 0; $j < $logCount; $j++) {
+                    $latShift = rand(-2, 5) / 10000;
+                    $lonShift = rand(-2, 5) / 10000;
+
+                    $currentLat += $latShift;
+                    $currentLon += $lonShift;
+
+                    $logTime->addMinutes(rand(2, 5));
+
+                    $bodyTemp = 36 + (rand(0, 20) / 10);
+
+                    $logsToInsert[] = [
+                        'device_id' => $deviceId,
+                        'hiker_status_id' => $statusId,
+                        'heart_rate' => rand(85, 115),
+                        'spo2' => rand(95, 99),
+                        'stress_level' => $bodyTemp,
+                        'latitude' => $currentLat,
+                        'longitude' => $currentLon,
+                        'timestamp' => $logTime->format('Y-m-d H:i:s'),
+                        'created_at' => $logTime->format('Y-m-d H:i:s'),
+                        'updated_at' => $logTime->format('Y-m-d H:i:s'),
+                    ];
+                }
+
+                DB::table('mountain_hiker_logs')->insert($logsToInsert);
 
                 $deviceIndex++;
             }
@@ -109,13 +130,13 @@ class HikerBookingSeeder extends Seeder
         return [
             'user_id' => $userId,
             'mountain_id' => $mountainId,
-            'hike_date' => $now->copy()->addDays(1)->toDateString(),
-            'return_date' => $now->copy()->addDays(3)->toDateString(),
+            'hike_date' => $isCheckedIn ? $now->toDateString() : $now->copy()->addDays(1)->toDateString(),
+            'return_date' => $isCheckedIn ? $now->copy()->addDays(2)->toDateString() : $now->copy()->addDays(3)->toDateString(),
             'team_size' => count($members) + 1,
             'members' => json_encode($membersJson),
             'status' => $status,
             'qr_code' => Str::random(10),
-            'checkin_time' => $isCheckedIn ? $now->copy()->subDays(2) : null,
+            'checkin_time' => $isCheckedIn ? $now->copy()->subHours(2) : null,
             'checkout_time' => $isCompleted ? $now->copy()->subHours(1) : null,
             'created_at' => $now,
             'updated_at' => $now,
