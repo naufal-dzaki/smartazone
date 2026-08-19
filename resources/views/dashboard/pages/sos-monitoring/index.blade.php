@@ -248,16 +248,17 @@
                     url: `/dashboard/sos/${id}`,
                     success: function(r) {
                         let s = r.sos_signal;
+                        let history = r.location_history;
 
                         $('#sosMapInfo').html('Loading map...');
                         $('#sosMapModal').modal('show');
 
-                        setTimeout(() => initSOSMap(s), 300);
+                        setTimeout(() => initSOSMap(s, history), 300);
                     }
                 });
             }
 
-            function initSOSMap(s) {
+            function initSOSMap(s, historyData = []) {
                 if (!s.latitude || !s.longitude) {
                     $('#sosMapInfo').html('No valid location data.');
                     return;
@@ -271,26 +272,60 @@
                 const lon = parseFloat(s.longitude);
                 const lat = parseFloat(s.latitude);
 
-                const feature = new ol.Feature({
-                    geometry: new ol.geom.Point(
-                        ol.proj.fromLonLat([lon, lat])
-                    ),
+                let mapFeatures = [];
+
+                const sosPointFeature = new ol.Feature({
+                    geometry: new ol.geom.Point(ol.proj.fromLonLat([lon, lat])),
                     data: s
                 });
 
+                sosPointFeature.setStyle(new ol.style.Style({
+                    image: new ol.style.Icon({
+                        src: "https://cdn-icons-png.flaticon.com/512/535/535239.png",
+                        anchor: [0.5, 1],
+                        scale: 0.07
+                    }),
+                    zIndex: 10
+                }));
+
+                mapFeatures.push(sosPointFeature);
+
+                if (historyData && historyData.length > 1) {
+                    let routeCoordinates = [];
+
+                    historyData.forEach(log => {
+                        let plat = parseFloat(log.latitude);
+                        let plon = parseFloat(log.longitude);
+                        if (plat && plon) {
+                            routeCoordinates.push(ol.proj.fromLonLat([plon, plat]));
+                        }
+                    });
+
+                    if (routeCoordinates.length > 1) {
+                        const lineFeature = new ol.Feature({
+                            geometry: new ol.geom.LineString(routeCoordinates)
+                        });
+
+                        lineFeature.setStyle(new ol.style.Style({
+                            stroke: new ol.style.Stroke({
+                                color: '#dc3545',
+                                width: 4,
+                                lineCap: 'round',
+                                lineJoin: 'round'
+                            }),
+                            zIndex: 1
+                        }));
+
+                        mapFeatures.push(lineFeature);
+                    }
+                }
+
                 const vectorSource = new ol.source.Vector({
-                    features: [feature]
+                    features: mapFeatures
                 });
 
                 const vectorLayer = new ol.layer.Vector({
-                    source: vectorSource,
-                    style: new ol.style.Style({
-                        image: new ol.style.Icon({
-                            src: "https://cdn-icons-png.flaticon.com/512/535/535239.png",
-                            anchor: [0.5, 1],
-                            scale: 0.07
-                        })
-                    })
+                    source: vectorSource
                 });
 
                 sosMap = new ol.Map({
@@ -303,10 +338,20 @@
                     ],
                     view: new ol.View({
                         center: ol.proj.fromLonLat([lon, lat]),
-                        zoom: 13
+                        zoom: 15
                     }),
                     controls: []
                 });
+
+                if (mapFeatures.length > 1) {
+                    setTimeout(() => {
+                        const extent = vectorSource.getExtent();
+                        sosMap.getView().fit(extent, { padding: [50, 50, 50, 50], maxZoom: 18 });
+                        sosMap.updateSize();
+                    }, 300);
+                } else {
+                    setTimeout(() => { sosMap.updateSize(); }, 200);
+                }
 
                 const popup = document.createElement('div');
                 popup.className = "ol-popup";
@@ -314,31 +359,27 @@
                 sosOverlay = new ol.Overlay({
                     element: popup,
                     autoPan: true,
-                    autoPanAnimation: {
-                        duration: 200
-                    }
+                    autoPanAnimation: { duration: 200 }
                 });
 
                 sosMap.addOverlay(sosOverlay);
 
                 sosMap.on('click', function(evt) {
                     const f = sosMap.forEachFeatureAtPixel(evt.pixel, x => x);
-                    if (f) {
+                    if (f && f.get('data')) {
                         let d = f.get('data');
                         popup.innerHTML = `
-                    <b>${d.hiker_name}</b><br>
-                    ${d.mountain_name}<br>
-                    ${d.timestamp}<br>
-                    📍 ${d.latitude}, ${d.longitude}
-                `;
+                            <b>${d.hiker_name}</b><br>
+                            ${d.mountain_name}<br>
+                            ${d.timestamp}<br>
+                            📍 ${d.latitude}, ${d.longitude}
+                        `;
                         sosOverlay.setPosition(f.getGeometry().getCoordinates());
 
                         $('#sosMapInfo').html(`
-                    <b>${d.hiker_name}</b><br>
-                    ${d.mountain_name}<br>
-                    Time: ${d.timestamp}<br>
-                    Location: ${d.latitude}, ${d.longitude}
-                `);
+                            <b>${d.hiker_name}</b> - ${d.mountain_name}<br>
+                            Time: ${d.timestamp} | Location: ${d.latitude}, ${d.longitude}
+                        `);
                     } else {
                         sosOverlay.setPosition(undefined);
                     }

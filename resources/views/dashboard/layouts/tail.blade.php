@@ -34,11 +34,8 @@
             let incomingVectorLayer = null;
 
             window.showIncomingSOS = function(data) {
-                const audio = document.getElementById('alert-sound');
-
                 audio.loop = true;
                 audio.currentTime = 0;
-
                 audio.play().catch(() => {
                     console.warn('Audio butuh interaksi user dulu');
                 });
@@ -54,8 +51,16 @@
                 const modal = new bootstrap.Modal(document.getElementById('incomingSosModal'));
                 modal.show();
 
-                $('#incomingSosModal').on('shown.bs.modal', function () {
+                $('#incomingSosModal').off('shown.bs.modal').on('shown.bs.modal', function () {
                     initIncomingMap(data.latitude, data.longitude);
+                });
+
+                $('#incomingSosModal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+                    stopSosAlarm();
+                    if (incomingMap) {
+                        incomingMap.setTarget(null);
+                        incomingMap = null;
+                    }
                 });
 
                 if (typeof loadSOSData === 'function' && typeof loadSOSStats === 'function') {
@@ -65,19 +70,17 @@
             };
 
             window.stopSosAlarm = function() {
-                const audio = document.getElementById('alert-sound');
-
                 audio.pause();
                 audio.currentTime = 0;
-
                 console.log('🔇 Alarm stopped');
             };
 
             window.closeSosModal = function() {
                 const modalEl = document.getElementById('incomingSosModal');
                 const modal = bootstrap.Modal.getInstance(modalEl);
-
-                modal.hide();
+                if (modal) {
+                    modal.hide();
+                }
             };
 
             function initIncomingMap(lat, lon) {
@@ -118,6 +121,10 @@
                     }),
                     controls: []
                 });
+
+                setTimeout(() => {
+                    if (incomingMap) incomingMap.updateSize();
+                }, 250);
             }
         });
     </script>

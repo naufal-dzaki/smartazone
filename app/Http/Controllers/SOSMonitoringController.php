@@ -14,7 +14,7 @@ class SOSMonitoringController extends Controller
         return view('dashboard.pages.sos-monitoring.index');
     }
 
-    public function getData(Request $request)
+public function getData(Request $request)
     {
         $search = $request->get('search', '');
         $start = $request->get('start', 0);
@@ -57,7 +57,7 @@ class SOSMonitoringController extends Controller
                 'sos_id' => $s->sos_id,
                 'device_id' => $s->device_id,
                 'hiker_name' => $s->hiker_name,
-                'phone' => $s->hiker_phone,
+                'phone' => !empty($s->hiker_phone) ? $s->hiker_phone : 'Tidak ada No. HP',
                 'mountain_name' => $s->mountain_name,
                 'latitude' => $s->latitude,
                 'longitude' => $s->longitude,
@@ -73,6 +73,35 @@ class SOSMonitoringController extends Controller
             'recordsTotal' => $totalRecords,
             'recordsFiltered' => $totalRecords,
             'data' => $data
+        ]);
+    }
+
+    public function show($id)
+    {
+        $sos = DB::table('mountain_sos_signals as mss')
+            ->join('mountain_hiker_status as mh', 'mss.device_id', '=', 'mh.device_id')
+            ->join('mountains as mt', 'mh.mountain_id', '=', 'mt.id')
+            ->join('mountain_devices as md', 'mss.device_id', '=', 'md.id')
+            ->where('mss.id', $id)
+            ->select(
+                'mss.*',
+                'mh.hiker_name',
+                'mh.hiker_phone',
+                'mt.name as mountain_name',
+                'md.battery_level'
+            )
+            ->first();
+
+        $locationHistory = DB::table('mountain_hiker_logs')
+            ->where('device_id', $sos->device_id)
+            ->where('timestamp', '<=', $sos->timestamp)
+            ->orderBy('timestamp', 'desc')
+            ->limit(50)
+            ->get();
+
+        return response()->json([
+            'sos_signal' => $sos,
+            'location_history' => $locationHistory
         ]);
     }
 
@@ -109,33 +138,6 @@ class SOSMonitoringController extends Controller
             'resolved_sos' => $resolvedSOS,
             'recent_sos' => $recentSOS,
             'avg_response_time' => 0
-        ]);
-    }
-
-    public function show($id)
-    {
-        $sos = DB::table('mountain_sos_signals as mss')
-            ->join('mountain_hiker_status as mh', 'mss.device_id', '=', 'mh.device_id')
-            ->join('mountains as mt', 'mh.mountain_id', '=', 'mt.id')
-            ->join('mountain_devices as md', 'mss.device_id', '=', 'md.id')
-            ->where('mss.id', $id)
-            ->select(
-                'mss.*',
-                'mh.hiker_name',
-                'mh.hiker_phone',
-                'mt.name as mountain_name',
-                'md.battery_level'
-            )
-            ->first();
-
-        $latestLocation = DB::table('mountain_hiker_logs')
-            ->where('device_id', $sos->device_id)
-            ->orderBy('timestamp', 'desc')
-            ->first();
-
-        return response()->json([
-            'sos_signal' => $sos,
-            'latest_location' => $latestLocation
         ]);
     }
 
