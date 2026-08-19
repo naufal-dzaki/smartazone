@@ -401,7 +401,10 @@
                             </span>
                         </td>
                         <td>${statusBadge}</td>
-                        <td><small class="text-muted">${health.timestamp}</small></td>
+                        <td>
+                            <span class="d-block text-dark mb-1">${health.timestamp}</span>
+                            <small class="badge bg-label-primary fw-bold"></i>${health.time_ago}</small>
+                        </td>
                         <td>
                             <button class="btn btn-sm btn-outline-primary" onclick="viewHealthDetails(${health.booking_id})">Detail</button>
                         </td>

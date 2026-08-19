@@ -85,7 +85,7 @@ class HealthMonitoringController extends Controller
         $data = $logs->map(function ($log) {
             $durationStr = '-';
             if ($log->checkin_time) {
-                $checkin = \Carbon\Carbon::parse($log->checkin_time);
+                $checkin = Carbon::parse($log->checkin_time);
                 $totalMinutes = (int) $checkin->diffInMinutes(now());
 
                 $days = floor($totalMinutes / (24 * 60));
@@ -101,19 +101,43 @@ class HealthMonitoringController extends Controller
                 }
             }
 
+            $timestampStr = '-';
+            $timeAgoStr = '';
+
+            if ($log->timestamp) {
+                $parsedTime = Carbon::parse($log->timestamp);
+                $timestampStr = $parsedTime->format('d/m/Y H:i:s');
+
+                $diffInMinutes = (int) $parsedTime->diffInMinutes(now());
+
+                if ($diffInMinutes < 1) {
+                    $timeAgoStr = 'Baru saja';
+                } else {
+                    $d = floor($diffInMinutes / (24 * 60));
+                    $h = floor(($diffInMinutes % (24 * 60)) / 60);
+                    $m = $diffInMinutes % 60;
+
+                    $parts = [];
+                    if ($d > 0) $parts[] = "{$d} hari";
+                    if ($h > 0) $parts[] = "{$h} jam";
+                    if ($m > 0) $parts[] = "{$m} menit";
+
+                    $timeAgoStr = implode(' ', $parts) . ' lalu';
+                }
+            }
+
             return [
                 'user_name' => $log->user_name,
                 'email' => $log->email,
                 'device_id' => $log->device_id,
                 'battery_level' => $log->battery_level,
-                'checkin_time' => $log->checkin_time ? \Carbon\Carbon::parse($log->checkin_time)->format('d M Y, H:i') : '-',
+                'checkin_time' => $log->checkin_time ? Carbon::parse($log->checkin_time)->format('d M Y, H:i') : '-',
                 'duration' => $durationStr,
                 'heart_rate' => $log->heart_rate > 0 ? "{$log->heart_rate} bpm" : '-',
                 'spo2' => $log->spo2 > 0 ? "{$log->spo2}%" : '-',
                 'stress_level' => $log->stress_level > 0 ? $log->stress_level : '-',
-                'timestamp' => $log->timestamp
-                    ? \Carbon\Carbon::parse($log->timestamp)->format('d/m/Y H:i:s')
-                    : '-',
+                'timestamp' => $timestampStr,
+                'time_ago' => $timeAgoStr,
                 'health_status' => $this->getHealthStatus($log->heart_rate, $log->spo2, $log->stress_level),
                 'booking_id' => $log->booking_id
             ];
@@ -275,14 +299,16 @@ class HealthMonitoringController extends Controller
         return response()->json($data);
     }
 
-    private function getHealthStatus($heartRate, $spo2, $stress)
+    private function getHealthStatus($heartRate, $spo2, $bodyTemp)
     {
-        if ($heartRate > 120 || $heartRate < 50 || $spo2 < 90 || $stress > 7) {
+        if ($heartRate > 120 || $heartRate < 50 || $spo2 < 90 || $bodyTemp > 38.5 || $bodyTemp < 35.0) {
             return 'critical';
         }
-        if ($heartRate > 100 || $heartRate < 60 || $spo2 < 94 || $stress > 5) {
+
+        if ($heartRate > 100 || $heartRate < 60 || $spo2 < 94 || $bodyTemp > 37.8 || $bodyTemp < 35.5) {
             return 'warning';
         }
+
         return 'normal';
     }
 
