@@ -4,14 +4,10 @@
     <div class="bg-white min-h-screen font-sans text-neutral-900 pb-32">
         <!-- Header - Solid Brand Color -->
         <div class="bg-[#1B4965] px-6 pt-16 pb-12 rounded-b-[2.5rem] shadow-xl shadow-[#1B4965]/10 relative overflow-hidden">
-            <!-- Background Pattern -->
-            <div
-                class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none">
             </div>
 
-            <!-- Back Button -->
-            <a href="/profile"
-                class="absolute left-6 top-6 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20 backdrop-blur-md z-20">
+            <a href="/profile" class="absolute left-6 top-6 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20 backdrop-blur-md z-20">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M15 19l-7-7 7-7" />
                 </svg>
@@ -29,12 +25,11 @@
 
         <!-- Stats Bar -->
         <div class="px-6 -mt-8 relative z-20 opacity-0 animate-enter" style="animation-delay: 0.1s">
-            <div
-                class="bg-white rounded-2xl shadow-lg shadow-neutral-100 border border-neutral-100 p-6 flex justify-between items-center">
+            <div class="bg-white rounded-2xl shadow-lg shadow-neutral-100 border border-neutral-100 p-6 flex justify-between items-center">
                 @php
                     $totalBookings = $bookings->count();
                     $completedBookings = $bookings->where('status', 'completed')->count();
-                    $activeBookings = $bookings->where('status', 'active')->count();
+                    $activeBookings = $bookings->whereIn('status', ['active', 'checked_in'])->count();
                 @endphp
                 <div class="text-center flex-1">
                     <p class="text-2xl font-semibold text-[#1B4965]">{{ $totalBookings }}</p>
@@ -54,7 +49,6 @@
         </div>
 
         @guest
-            <!-- Guest Prompt -->
             <div class="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center">
                 <div class="w-20 h-20 bg-neutral-100 rounded-full flex items-center justify-center mb-6">
                     <svg class="w-10 h-10 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -89,6 +83,7 @@
                         $isCompleted = $booking->status === 'completed';
                         $isCancelled = $booking->status === 'cancelled';
                         $isCheckedIn = $booking->status === 'checked_in';
+
                         $startDate = \Carbon\Carbon::parse($booking->start_time)->format('d M Y');
                         $endDate = \Carbon\Carbon::parse($booking->end_time)->format('d M Y');
 
@@ -97,11 +92,15 @@
                         $nights = $start->diffInDays($end);
                         $days = $nights + 1;
                         $durationText = $days . ' Hari ' . $nights . ' Malam';
+
+                        $trackUrl = url('/track?code=' . $booking->qr_code);
+                        $waText = "Halo! Pantau perjalanan pendakian saya di {$booking->mountain_name} secara Live.\n\nKode Tracking: *{$booking->qr_code}*\nLink: {$trackUrl}";
+                        $waMessage = rawurlencode($waText);
                     @endphp
 
                     <div class="group bg-white rounded-2xl border border-neutral-200 p-6 hover:border-[#1B4965] transition-all duration-100 opacity-0 animate-enter cursor-pointer shadow-sm hover:shadow-md"
                         style="animation-delay: {{ $index * 0.1 + 0.2 }}s;"
-                        onclick="openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }})">
+                        onclick="openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }}, '{{ $booking->qr_code }}')">
 
                         <!-- Header: Name & Status -->
                         <div class="flex justify-between items-start mb-6">
@@ -117,19 +116,16 @@
                                 <span class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold uppercase tracking-wider rounded-full border border-blue-200 shadow-sm">
                                     Pending
                                 </span>
-                            @elseif ($isActive)
-                                <span
-                                    class="px-3 py-1 bg-[#FFD166]/10 text-[#FFD166] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#FFD166]/20">
+                            @elseif ($isActive || $isCheckedIn)
+                                <span class="px-3 py-1 bg-[#FFD166]/10 text-[#FFD166] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#FFD166]/20">
                                     Aktif
                                 </span>
                             @elseif ($isCompleted)
-                                <span
-                                    class="px-3 py-1 bg-[#1B4965]/10 text-[#1B4965] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#1B4965]/20">
+                                <span class="px-3 py-1 bg-[#1B4965]/10 text-[#1B4965] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#1B4965]/20">
                                     Selesai
                                 </span>
                             @elseif ($isCancelled)
-                                <span
-                                    class="px-3 py-1 bg-neutral-100 text-neutral-500 text-[10px] font-bold uppercase tracking-wider rounded-full border border-neutral-200">
+                                <span class="px-3 py-1 bg-neutral-100 text-neutral-500 text-[10px] font-bold uppercase tracking-wider rounded-full border border-neutral-200">
                                     Dibatalkan
                                 </span>
                             @endif
@@ -155,8 +151,7 @@
                             <div class="space-y-1">
                                 <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Tim</p>
                                 <div class="flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-[#1B4965]" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
                                             d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                                     </svg>
@@ -167,9 +162,8 @@
 
                         <!-- Actions -->
                         <div class="flex gap-3 pt-4 border-t border-neutral-100">
-                            <button
-                                class="flex-1 py-2.5 bg-neutral-50 text-neutral-600 text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-100 transition-colors"
-                                onclick="event.stopPropagation(); openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }})">
+                            <button class="flex-1 py-2.5 bg-neutral-50 text-neutral-600 text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-100 transition-colors"
+                                onclick="event.stopPropagation(); openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }}, '{{ $booking->qr_code }}')">
                                 Lihat Detail
                             </button>
 
@@ -179,24 +173,36 @@
                                     class="flex-1 py-2.5 bg-[#FFD166] text-[#1B4965] text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#F4C453] transition-colors text-center">
                                     Selesaikan Pembayaran
                                 </a>
-                            @elseif ($isActive)
+                            @elseif ($isActive || $isCheckedIn)
                                 <a href="{{ route('booking.ticket', $booking->id) }}"
                                     target="_blank"
                                     onclick="event.stopPropagation()"
                                     class="flex-1 py-2.5 bg-[#1B4965] text-white text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#153a51] transition-colors text-center">
                                     Tampilkan QR Tiket
                                 </a>
-                            @elseif ($isCheckedIn)
-                                <a href="{{ route('hiker-history.tracking-route', $booking->id) }}"
-                                    onclick="event.stopPropagation()"
-                                    class="flex-1 py-2.5 bg-[#25D366] text-white text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#1DA851] transition-colors text-center">
-                                    Pelacakan Langsung
-                                </a>
                             @elseif ($isCompleted)
                                 <button onclick="event.stopPropagation();"
                                     class="flex-1 py-2.5 border border-neutral-200 text-neutral-400 text-[10px] font-bold uppercase tracking-wider rounded-xl cursor-default text-center">
                                     Pendakian Selesai
                                 </button>
+                            @endif
+
+                            @if(!in_array($booking->status, ['pending', 'cancelled']))
+                            <div class="relative group/wa inline-block" onclick="event.stopPropagation()">
+
+                                <div class="w-32 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/wa:block px-3 py-2 bg-neutral-900 text-white text-xs text-center leading-relaxed rounded-md shadow-md z-10 transition-all">
+                                    Bagikan kode pendakian anda.
+                                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-neutral-900"></div>
+                                </div>
+
+                                <a href="https://wa.me/?text={{ $waMessage }}"
+                                    target="_blank"
+                                    class="inline-flex items-center justify-center p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition-colors">
+                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+                                    </svg>
+                                </a>
+                            </div>
                             @endif
                         </div>
                     </div>
@@ -225,24 +231,20 @@
         class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div class="relative bg-[#1B4965] p-8 pb-12 overflow-hidden">
-                <div
-                    class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2">
                 </div>
 
                 <button onclick="closeBookingDetail()"
                     class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all text-white">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                            d="M6 18L18 6M6 6l12 12" />
+                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
 
                 <div class="text-center relative z-10">
-                    <div
-                        class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 flex items-center justify-center mx-auto mb-4">
+                    <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 flex items-center justify-center mx-auto mb-4">
                         <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                         </svg>
                     </div>
                     <h2 id="modalMountainName" class="text-2xl font-medium text-white mb-1"></h2>
@@ -271,8 +273,7 @@
                     <div class="bg-neutral-50 p-3 rounded-xl">
                         <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1">Ukuran Tim</p>
                         <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-[#1B4965]" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
@@ -293,14 +294,12 @@
 
                 <!-- QR Code -->
                 <div class="text-center mb-6">
-                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-3">Kode QR Pemesanan</p>
+                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-3">Kode QR & Tracking</p>
                     <div class="bg-neutral-50 p-4 rounded-2xl inline-block border border-neutral-100">
-                        <div
-                            class="w-52 h-52 bg-white rounded-xl flex items-center justify-center border border-neutral-100">
-                            <!-- Placeholder QR -->
+                        <div class="w-52 h-52 bg-white rounded-xl flex items-center justify-center border border-neutral-100">
                             <img id="modalQrImage" src="" alt="QR Code" class="w-36 h-36 object-contain">
                         </div>
-                        <p class="text-[10px] text-neutral-400 font-mono mt-2" id="modalBookingId"></p>
+                        <p class="text-sm text-neutral-900 font-bold font-mono mt-3" id="modalBookingId"></p>
                     </div>
                 </div>
 
@@ -331,34 +330,32 @@
                 });
             });
 
-            function openBookingDetail(id, name, start, end, status, durationText, rating, teamSize) {
+            function openBookingDetail(id, name, start, end, status, durationText, rating, teamSize, qrCode) {
                 const modal = document.getElementById('bookingDetailModal');
                 document.getElementById('modalMountainName').textContent = name;
                 document.getElementById('modalDateRange').textContent = `${start} — ${end}`;
                 document.getElementById('modalCheckIn').textContent = start;
                 document.getElementById('modalCheckOut').textContent = end;
-                document.getElementById('modalBookingId').textContent = `#ARJ-2025-${String(id).padStart(3, '0')}`;
+
+                document.getElementById('modalBookingId').textContent = (qrCode && qrCode !== 'null') ? qrCode : `#BRO-2025-${String(id).padStart(3, '0')}`;
+
                 document.getElementById('modalTeamSize').textContent = `${teamSize} Pendaki`;
                 document.getElementById('modalDuration').textContent = durationText;
                 document.getElementById('modalQrImage').src = `/booking/${id}/qr`;
 
-                // Update Download Button Link
                 const downloadBtn = document.getElementById('downloadTicketBtn');
                 downloadBtn.onclick = function() {
                     window.open(`/booking/${id}/ticket`, '_blank');
                 };
 
-                document.getElementById('modalDuration').textContent = durationText;
-
                 const badge = document.getElementById('modalStatusBadge');
-                // const downloadBtn = document.getElementById('downloadTicketBtn');
 
                 if (status === 'pending') {
                     badge.textContent = 'Menunggu Pembayaran';
                     badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-500/20 text-blue-200 border border-blue-500/30';
                     downloadBtn.style.display = 'none';
-                } else if (status === 'active') {
-                    badge.textContent = 'Active';
+                } else if (status === 'active' || status === 'checked_in') {
+                    badge.textContent = status === 'active' ? 'Active' : 'Checked In';
                     badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#FFD166] text-[#1B4965]';
                     downloadBtn.style.display = 'block';
                 } else if (status === 'completed') {
@@ -371,9 +368,6 @@
                     downloadBtn.style.display = 'none';
                 }
 
-                downloadBtn.onclick = function() {
-                    window.open(`/booking/${id}/ticket`, '_blank');
-                };
                 const ratingSection = document.getElementById('modalRatingSection');
                 if (rating > 0) {
                     ratingSection.classList.remove('hidden');

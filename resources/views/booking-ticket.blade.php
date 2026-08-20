@@ -47,8 +47,8 @@
                 <p class="text-white/70 text-sm font-medium tracking-wide">MOUNTAIN ADVENTURES</p>
             </div>
             <div class="text-right">
-                <p class="text-[10px] font-bold uppercase tracking-widest opacity-70 mb-1">Booking ID</p>
-                <p class="text-xl font-mono font-bold">#BRO-2025-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}</p>
+                <p class="text-[10px] font-bold uppercase tracking-widest opacity-70 mb-1">Kode Tiket & Tracking</p>
+                <p class="text-xl font-mono font-bold">{{ $booking->qr_code }}</p>
             </div>
         </div>
 

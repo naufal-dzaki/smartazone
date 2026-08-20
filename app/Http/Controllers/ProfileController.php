@@ -30,6 +30,7 @@ class ProfileController extends Controller
                 'mb.total_duration_minutes',
                 'mb.status',
                 'mb.team_size',
+                'mb.qr_code',
                 DB::raw('ROUND(AVG(COALESCE(f.rating, 0)), 1) as avg_rating')
             )
             ->where('mb.user_id', $userId)
@@ -40,13 +41,15 @@ class ProfileController extends Controller
                 'mb.return_date',
                 'mb.total_duration_minutes',
                 'mb.status',
-                'mb.team_size'
+                'mb.team_size',
+                'mb.qr_code'
             )
             ->orderBy('mb.hike_date', 'desc')
             ->get();
 
         return view('booking-history', compact('bookings'));
     }
+
     public function edit()
     {
         $user = Auth::user();

@@ -250,7 +250,11 @@ class BookingController extends Controller
 
     public function generateQr($id)
     {
-        $qr = QrCode::size(200)->margin(1)->generate((string) $id);
+        $booking = DB::table('mountain_bookings')->where('id', $id)->first();
+
+        $code = ($booking && $booking->qr_code) ? $booking->qr_code : (string) $id;
+
+        $qr = QrCode::size(200)->margin(1)->generate($code);
         return response($qr)->header('Content-Type', 'image/svg+xml');
     }
 
