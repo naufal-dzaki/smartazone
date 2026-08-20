@@ -13,15 +13,14 @@ class BookingController extends Controller
     private function getMountainPricing($mountainId = 1)
     {
         return [
-            'entrance_fee' => 25000,
-            'climber_fee'  => 25000
+            'ticket_price' => 25000
         ];
     }
 
     public function index()
     {
         $user = Auth::user();
-        $pricing = $this->getMountainPricing(1); // Ambil harga
+        $pricing = $this->getMountainPricing(1);
 
         return view('booking', compact('user', 'pricing'));
     }
@@ -103,11 +102,10 @@ class BookingController extends Controller
 
         $pricing = $this->getMountainPricing($booking->mountain_id);
 
-        $entranceFee = $days * $pricing['entrance_fee'];
-        $climberFee = $booking->team_size * $pricing['climber_fee'];
-        $totalPrice = $entranceFee + $climberFee;
+        $totalPrice = $days * $booking->team_size * $pricing['ticket_price'];
 
-        return view('booking-payment', compact('booking', 'totalPrice', 'entranceFee', 'climberFee'));
+
+        return view('booking-payment', compact('booking', 'totalPrice'));
     }
 
     public function approve($id)

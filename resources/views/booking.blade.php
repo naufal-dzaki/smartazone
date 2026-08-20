@@ -234,17 +234,13 @@
 
                             <div class="space-y-3">
                                 <div class="flex justify-between items-center text-sm">
-                                    <span class="text-neutral-500">Tiket Masuk</span>
-                                    <span id="entranceFee" class="font-semibold text-neutral-900">Rp 0</span>
+                                    <span class="text-neutral-500">Tiket Pendakian (<span id="ticketDetailDisplay">1 Org x 1 Hari</span>)</span>
+                                    <span id="ticketFeeDisplay" class="font-semibold text-neutral-900">Rp 0</span>
                                 </div>
-                                <div class="flex justify-between items-center text-sm">
-                                    <span class="text-neutral-500">Biaya Pendaki (<span id="climberDisplay">1</span>x)</span>
-                                    <span id="climberFee" class="font-semibold text-neutral-900">Rp 0</span>
-                                </div>
-                                <div class="hidden justify-between items-center text-sm">
-                                    <span class="text-neutral-500">Peralatan</span>
+                                {{-- <div class="hidden justify-between items-center text-sm" id="equipmentRow">
+                                    <span class="text-neutral-500">Sewa Peralatan</span>
                                     <span id="equipmentFee" class="font-semibold text-neutral-900">Rp 0</span>
-                                </div>
+                                </div> --}}
 
                                 <div class="pt-4 border-t border-neutral-200 mt-2">
                                     <div class="flex justify-between items-center">
@@ -393,21 +389,20 @@
             const formMembers = document.getElementById('formMembers');
             const formMountainId = document.getElementById('formMountainId');
 
-            // New Leader Hidden Inputs
+            // Leader Hidden Inputs
             const formLeaderName = document.getElementById('formLeaderName');
             const formLeaderPhone = document.getElementById('formLeaderPhone');
             const formLeaderNik = document.getElementById('formLeaderNik');
             const formLeaderEmergency = document.getElementById('formLeaderEmergency');
 
-            // Price elements
-            const entranceFee = document.getElementById('entranceFee');
-            const climberDisplay = document.getElementById('climberDisplay');
-            const climberFee = document.getElementById('climberFee');
+            // Price elements baru
+            const ticketDetailDisplay = document.getElementById('ticketDetailDisplay');
+            const ticketFeeDisplay = document.getElementById('ticketFeeDisplay');
             const equipmentFee = document.getElementById('equipmentFee');
+            const equipmentRow = document.getElementById('equipmentRow');
             const totalPrice = document.getElementById('totalPrice');
 
-            const baseEntranceFee = {{ $pricing['entrance_fee'] ?? 25000 }};
-            const baseClimberFee = {{ $pricing['climber_fee'] ?? 150000 }};
+            const baseTicketPrice = {{ $pricing['ticket_price'] ?? 25000 }};
 
             // Equipment data
             const equipmentData = [
@@ -427,10 +422,16 @@
             let memberData = [];
 
             let currentPrices = {
-                entrance: 0,
-                climber: baseClimberFee * (parseInt(climberCount.value) || 1),
                 equipment: 0
             };
+
+            function getDays() {
+                if (!departureDate.value || !returnDate.value) return 1;
+                const departure = new Date(departureDate.value);
+                const returnD = new Date(returnDate.value);
+                let days = Math.ceil((returnD - departure) / (1000 * 60 * 60 * 24));
+                return days > 0 ? days : 1;
+            }
 
             // Date change handlers
             function checkDatesAndShowForm() {
@@ -447,17 +448,12 @@
                     formContainer.classList.remove('hidden');
                     equipmentBtn.disabled = false;
                     submitBtn.disabled = false;
-
-                    let days = Math.ceil((returnD - departure) / (1000 * 60 * 60 * 24));
-                    if(days === 0) days = 1;
-
-                    currentPrices.entrance = days * baseEntranceFee;
                     updatePricing();
                 } else {
                     formContainer.classList.add('hidden');
                     equipmentBtn.disabled = true;
                     submitBtn.disabled = true;
-                    currentPrices.entrance = 0;
+                    currentPrices.tickets = 0;
                     updatePricing();
                 }
             }
@@ -468,7 +464,6 @@
             // Climber count change
             climberCount.addEventListener('change', function() {
                 const count = parseInt(this.value) || 1;
-                currentPrices.climber = count * baseClimberFee;
                 updateMemberDataButton(count);
                 initializeMemberData(count);
                 updatePricing();
@@ -655,13 +650,29 @@
 
             function updatePricing() {
                 const climbers = parseInt(climberCount.value) || 1;
-                entranceFee.textContent = `Rp ${currentPrices.entrance.toLocaleString('id-ID')}`;
-                climberDisplay.textContent = climbers;
-                climberFee.textContent = `Rp ${currentPrices.climber.toLocaleString('id-ID')}`;
-                equipmentFee.textContent = `Rp ${currentPrices.equipment.toLocaleString('id-ID')}`;
+                const days = getDays();
 
-                const total = currentPrices.entrance + currentPrices.climber + currentPrices.equipment;
-                totalPrice.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+                currentPrices.tickets = baseTicketPrice * climbers * days;
+
+                if(ticketDetailDisplay) ticketDetailDisplay.textContent = `${climbers} Org x ${days} Hari`;
+
+                if(ticketFeeDisplay) ticketFeeDisplay.textContent = `Rp ${currentPrices.tickets.toLocaleString('id-ID')}`;
+
+                if(currentPrices.equipment > 0) {
+                    if(equipmentRow) {
+                        equipmentRow.classList.remove('hidden');
+                        equipmentRow.classList.add('flex');
+                    }
+                    if(equipmentFee) equipmentFee.textContent = `Rp ${currentPrices.equipment.toLocaleString('id-ID')}`;
+                } else {
+                    if(equipmentRow) {
+                        equipmentRow.classList.add('hidden');
+                        equipmentRow.classList.remove('flex');
+                    }
+                }
+
+                const total = currentPrices.tickets + currentPrices.equipment;
+                if(totalPrice) totalPrice.textContent = `Rp ${total.toLocaleString('id-ID')}`;
             }
 
             updatePricing();
