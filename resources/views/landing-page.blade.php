@@ -108,9 +108,9 @@
                     <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <div class="text-xs text-blue-600 font-semibold uppercase tracking-wide mb-1">Tiket Masuk
+                                <div class="text-xs text-blue-600 font-semibold uppercase tracking-wide mb-1">Tiket Pendakian
                                 </div>
-                                <div class="text-2xl font-bold text-gray-900">Rp 35.000</div>
+                                <div class="text-2xl font-bold text-gray-900">Rp {{ number_format($pricing['ticket_price'] ?? 25000, 0, ',', '.') }}</div>
                                 <div class="text-xs text-gray-600 mt-1">per orang / hari</div>
                             </div>
                             <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
@@ -348,7 +348,7 @@
                 <div class="relative flex items-center justify-between px-6 py-3">
                     <div class="flex flex-col">
                         <span class="text-[10px] font-medium text-white/70 uppercase tracking-widest">Start from</span>
-                        <span class="text-lg font-bold text-white">Rp 35.000</span>
+                        <span class="text-lg font-bold text-white">Rp {{ number_format($pricing['ticket_price'] ?? 25000, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="text-xs font-bold uppercase tracking-wider">Book Now</span>

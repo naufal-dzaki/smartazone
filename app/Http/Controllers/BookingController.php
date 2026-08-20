@@ -25,6 +25,13 @@ class BookingController extends Controller
         return view('booking', compact('user', 'pricing'));
     }
 
+    public function landingPage()
+    {
+        $pricing = $this->getMountainPricing(1);
+
+        return view('landing-page', compact('pricing'));
+    }
+
     public function booking(){
         // Ensure user is authenticated
         if (!Auth::check()) {

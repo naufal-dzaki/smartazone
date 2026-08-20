@@ -146,9 +146,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
-Route::get('/', function () {
-    return view('landing-page');
-});
+Route::get('/', [BookingController::class, 'landingPage'])->name('landing-page');
 
 Route::get('/auth', function () {
     return view('auth');
