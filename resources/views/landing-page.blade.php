@@ -213,6 +213,45 @@
                 </div>
             </section>
 
+            <!-- Public Tracking Section -->
+            <section class="space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-0.5 bg-gray-900"></div>
+                    <h2 class="text-sm font-bold text-gray-900 tracking-wider uppercase">Pantau Keluarga Anda</h2>
+                </div>
+
+                <div class="space-y-6">
+                    <p class="text-gray-700 leading-loose text-base font-light max-w-2xl">
+                        Masukkan Kode Tracking yang dibagikan oleh pendaki untuk melihat lokasi GPS mereka secara langsung.
+                    </p>
+                    @if(session('error'))
+                    <div class="mb-4 p-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm font-medium flex items-center gap-3 animate-enter">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {{ session('error') }}
+                    </div>
+                    @endif
+                    <form action="/track" method="GET" class="flex flex-col sm:flex-row gap-3 max-w-xl">
+                        <div class="relative flex-1">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                            <input type="text" name="code" required placeholder="Contoh: ARJ-200826-X7A9"
+                                class="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl text-gray-900 font-bold tracking-wide focus:ring-2 focus:ring-[#1B4965]/20 focus:border-[#1B4965] transition-all placeholder:text-gray-400 placeholder:font-normal uppercase shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full sm:w-auto px-8 py-3.5 bg-gray-900 hover:bg-[#1B4965] text-white font-bold text-xs uppercase tracking-widest rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm flex-shrink-0">
+                            <span>Lacak</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
             <!-- FAQ Section -->
             <section class="space-y-6">
                 <div class="flex items-center gap-3">

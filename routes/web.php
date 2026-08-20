@@ -148,6 +148,9 @@ Route::middleware(['auth'])->group(function () {
 
 Route::get('/', [BookingController::class, 'landingPage'])->name('landing-page');
 
+Route::get('/track', [BookingController::class, 'publicTrack'])->name('public.track');
+Route::get('/api/track/{code}', [BookingController::class, 'publicTrackApi']);
+
 Route::get('/auth', function () {
     return view('auth');
 })->name('auth');

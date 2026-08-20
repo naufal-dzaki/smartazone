@@ -69,6 +69,15 @@ class BookingController extends Controller
 
         $totalDurationMinutes = $return_date->diffInMinutes($hike_date);
 
+        $mountainName = DB::table('mountains')->where('id', $mountainId)->value('name') ?? 'MNT';
+        $prefix = strtoupper(substr(str_replace(' ', '', $mountainName), 0, 3)); // Ambil 3 huruf pertama
+
+        $dateStr = now()->format('ymd');
+
+        $randomStr = strtoupper(\Illuminate\Support\Str::random(4));
+
+        $trackingCode = "{$prefix}-{$dateStr}-{$randomStr}";
+
         $bookingId = DB::table('mountain_bookings')->insertGetId([
             'user_id' => $user->id,
             'mountain_id' => $mountainId,
@@ -77,7 +86,7 @@ class BookingController extends Controller
             'team_size' => $teamSize,
             'members' => json_encode($members),
             'status' => 'pending',
-            'qr_code' => '',
+            'qr_code' => $trackingCode,
             'checkin_time' => null,
             'checkout_time' => null,
             'total_duration_minutes' => $totalDurationMinutes,
@@ -339,5 +348,68 @@ class BookingController extends Controller
             ->update(['status' => 'inactive', 'ended_at' => now(), 'updated_at' => now()]);
 
         return response()->json(['success' => true, 'message' => 'Berhasil Check-out. Semua device telah dilepas.']);
+    }
+
+    public function publicTrack(Request $request)
+    {
+        $code = $request->query('code');
+
+        if (!$code) {
+            return redirect('/')->with('error', 'Silakan masukkan Kode Tracking terlebih dahulu.');
+        }
+
+        $booking = DB::table('mountain_bookings as mb')
+            ->join('users as u', 'mb.user_id', '=', 'u.id')
+            ->join('mountains as m', 'mb.mountain_id', '=', 'm.id')
+            ->select('mb.*', 'm.name as mountain_name', 'u.name as leader_name')
+            ->where('mb.qr_code', $code)
+            ->first();
+
+        if (!$booking) {
+            return redirect('/')->with('error', 'Kode Tracking tidak ditemukan. Periksa kembali kode yang Anda masukkan.');
+        }
+
+        $members = json_decode($booking->members, true) ?? [];
+        array_unshift($members, ['name' => $booking->leader_name, 'role' => 'Ketua Rombongan']);
+
+        return view('public-tracking', compact('booking', 'members', 'code'));
+    }
+
+    public function publicTrackApi($code)
+    {
+        $booking = DB::table('mountain_bookings')->where('qr_code', $code)->first();
+        if (!$booking) return response()->json(['error' => 'Not found'], 404);
+
+        $logs = DB::table('mountain_hiker_logs as hl')
+            ->join('mountain_hiker_status as hs', 'hl.hiker_status_id', '=', 'hs.id')
+            ->where('hs.booking_id', $booking->id)
+            ->orderBy('hl.timestamp', 'asc')
+            ->select('hl.latitude', 'hl.longitude', 'hl.timestamp', 'hl.heart_rate', 'hl.spo2', 'hl.stress_level', 'hs.hiker_name')
+            ->get();
+
+        $route = [];
+        $latestHealth = [];
+
+        foreach ($logs as $log) {
+            if ($log->latitude && $log->longitude) {
+                $route[] = [
+                    'lat' => (float) $log->latitude,
+                    'lng' => (float) $log->longitude,
+                    'time' => $log->timestamp
+                ];
+            }
+
+            $latestHealth[$log->hiker_name] = [
+                'heart_rate' => $log->heart_rate,
+                'spo2' => $log->spo2,
+                'temperature' => $log->stress_level,
+                'time' => Carbon::parse($log->timestamp)->format('H:i:s')
+            ];
+        }
+
+        return response()->json([
+            'route' => $route,
+            'health' => $latestHealth
+        ]);
     }
 }
