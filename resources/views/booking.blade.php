@@ -356,7 +356,6 @@
         </div>
     </div>
 @endsection
-
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -369,7 +368,7 @@
                 ease: "power2.out"
             });
 
-            // Logic (Kept mostly same, updated styling references)
+            // Element References
             const root = document.getElementById('bookingPageRoot');
             const mountainId = (root && root.dataset && root.dataset.mountainId) ? root.dataset.mountainId : '1';
             const departureDate = document.getElementById('departureDate');
@@ -394,6 +393,12 @@
             const formMembers = document.getElementById('formMembers');
             const formMountainId = document.getElementById('formMountainId');
 
+            // New Leader Hidden Inputs
+            const formLeaderName = document.getElementById('formLeaderName');
+            const formLeaderPhone = document.getElementById('formLeaderPhone');
+            const formLeaderNik = document.getElementById('formLeaderNik');
+            const formLeaderEmergency = document.getElementById('formLeaderEmergency');
+
             // Price elements
             const entranceFee = document.getElementById('entranceFee');
             const climberDisplay = document.getElementById('climberDisplay');
@@ -401,64 +406,29 @@
             const equipmentFee = document.getElementById('equipmentFee');
             const totalPrice = document.getElementById('totalPrice');
 
+            const baseEntranceFee = {{ $pricing['entrance_fee'] ?? 25000 }};
+            const baseClimberFee = {{ $pricing['climber_fee'] ?? 150000 }};
+
             // Equipment data
-            const equipmentData = [{
-                    name: 'Tenda 2-3 Orang',
-                    price: 75000,
-                    id: 'tent'
-                },
-                {
-                    name: 'Kantong Tidur',
-                    price: 35000,
-                    id: 'sleeping_bag'
-                },
-                {
-                    name: 'Carrier 60L',
-                    price: 50000,
-                    id: 'carrier'
-                },
-                {
-                    name: 'Matras Tidur',
-                    price: 25000,
-                    id: 'matras'
-                },
-                {
-                    name: 'Headlamp + Baterai',
-                    price: 30000,
-                    id: 'headlamp'
-                },
-                {
-                    name: 'Kompor + Gas',
-                    price: 45000,
-                    id: 'stove'
-                },
-                {
-                    name: 'Alat Masak',
-                    price: 40000,
-                    id: 'nesting'
-                },
-                {
-                    name: 'Jaket',
-                    price: 60000,
-                    id: 'jacket'
-                },
-                {
-                    name: 'Sepatu Hiking',
-                    price: 80000,
-                    id: 'boots'
-                },
-                {
-                    name: 'Trekking Pole',
-                    price: 35000,
-                    id: 'pole'
-                }
+            const equipmentData = [
+                { name: 'Tenda 2-3 Orang', price: 75000, id: 'tent' },
+                { name: 'Kantong Tidur', price: 35000, id: 'sleeping_bag' },
+                { name: 'Carrier 60L', price: 50000, id: 'carrier' },
+                { name: 'Matras Tidur', price: 25000, id: 'matras' },
+                { name: 'Headlamp + Baterai', price: 30000, id: 'headlamp' },
+                { name: 'Kompor + Gas', price: 45000, id: 'stove' },
+                { name: 'Alat Masak', price: 40000, id: 'nesting' },
+                { name: 'Jaket', price: 60000, id: 'jacket' },
+                { name: 'Sepatu Hiking', price: 80000, id: 'boots' },
+                { name: 'Trekking Pole', price: 35000, id: 'pole' }
             ];
 
             let selectedEquipment = {};
             let memberData = [];
+
             let currentPrices = {
                 entrance: 0,
-                climber: 0,
+                climber: baseClimberFee * (parseInt(climberCount.value) || 1),
                 equipment: 0
             };
 
@@ -478,8 +448,10 @@
                     equipmentBtn.disabled = false;
                     submitBtn.disabled = false;
 
-                    const days = Math.ceil((returnD - departure) / (1000 * 60 * 60 * 24));
-                    currentPrices.entrance = days * 25000;
+                    let days = Math.ceil((returnD - departure) / (1000 * 60 * 60 * 24));
+                    if(days === 0) days = 1;
+
+                    currentPrices.entrance = days * baseEntranceFee;
                     updatePricing();
                 } else {
                     formContainer.classList.add('hidden');
@@ -496,7 +468,7 @@
             // Climber count change
             climberCount.addEventListener('change', function() {
                 const count = parseInt(this.value) || 1;
-                currentPrices.climber = count * 150000;
+                currentPrices.climber = count * baseClimberFee;
                 updateMemberDataButton(count);
                 initializeMemberData(count);
                 updatePricing();
@@ -516,12 +488,7 @@
             function initializeMemberData(count) {
                 memberData = [];
                 for (let i = 1; i < count; i++) {
-                    memberData.push({
-                        name: '',
-                        email: '',
-                        phone: '',
-                        nik: ''
-                    });
+                    memberData.push({ name: '', email: '', phone: '', nik: '' });
                 }
             }
 
@@ -570,10 +537,14 @@
             }
 
             function updateMemberProgress() {
-                const completedMembers = memberData.filter(member => member.name.trim() !== '' && member.email
-                    .trim() !== '' && member.phone.trim() !== '' && member.nik.trim() !== '').length;
+                const completedMembers = memberData.filter(member =>
+                    member.name.trim() !== '' && member.email.trim() !== '' &&
+                    member.phone.trim() !== '' && member.nik.trim() !== ''
+                ).length;
+
                 document.getElementById('completedMembers').textContent = completedMembers;
                 const memberBtnText = document.getElementById('memberBtnText');
+
                 if (completedMembers === memberData.length && memberData.length > 0) {
                     memberBtnText.textContent = `Data Anggota Lengkap ✓`;
                     memberBtnText.classList.add('text-green-600');
@@ -583,7 +554,7 @@
                 }
             }
 
-            // Equipment modal
+            // Equipment modal functions
             equipmentBtn.addEventListener('click', function() {
                 if (!equipmentBtn.disabled) showEquipmentModal();
             });
@@ -603,8 +574,7 @@
                 equipmentData.forEach(item => {
                     const quantity = selectedEquipment[item.id] || 0;
                     const itemDiv = document.createElement('div');
-                    itemDiv.className =
-                        'border border-neutral-200 rounded-2xl p-4 bg-white hover:border-[#1B4965]/50 transition-all';
+                    itemDiv.className = 'border border-neutral-200 rounded-2xl p-4 bg-white hover:border-[#1B4965]/50 transition-all';
                     itemDiv.innerHTML = `
                         <div class="flex justify-between items-start mb-3">
                             <div>
@@ -670,13 +640,15 @@
                     const item = equipmentData.find(e => e.id === id);
                     if (item) currentPrices.equipment += item.price * selectedEquipment[id];
                 });
+
                 updatePricing();
                 equipmentModal.classList.add('hidden');
                 equipmentModal.classList.remove('flex');
+
                 const itemCount = Object.values(selectedEquipment).reduce((sum, qty) => sum + qty, 0);
                 const btnText = equipmentBtn.querySelector('.text-left p:first-child');
-                btnText.textContent = itemCount > 0 ? `Peralatan Terpilih (${itemCount} item)` :
-                    'Sewa Peralatan';
+                btnText.textContent = itemCount > 0 ? `Peralatan Terpilih (${itemCount} item)` : 'Sewa Peralatan';
+
                 if (itemCount > 0) btnText.classList.add('text-[#1B4965]');
                 else btnText.classList.remove('text-[#1B4965]');
             });
@@ -687,6 +659,7 @@
                 climberDisplay.textContent = climbers;
                 climberFee.textContent = `Rp ${currentPrices.climber.toLocaleString('id-ID')}`;
                 equipmentFee.textContent = `Rp ${currentPrices.equipment.toLocaleString('id-ID')}`;
+
                 const total = currentPrices.entrance + currentPrices.climber + currentPrices.equipment;
                 totalPrice.textContent = `Rp ${total.toLocaleString('id-ID')}`;
             }
@@ -698,8 +671,8 @@
                     const leaderName = document.getElementById('leaderName').value.trim();
                     const leaderEmail = document.getElementById('leaderEmail').value.trim();
                     const leaderPhone = document.getElementById('leaderPhone').value.trim();
-                    const leaderNik = document.getElementById('leaderNik').value.trim(); // Baru
-                    const leaderEmergency = document.getElementById('leaderEmergency').value.trim(); // Baru
+                    const leaderNik = document.getElementById('leaderNik') ? document.getElementById('leaderNik').value.trim() : '';
+                    const leaderEmergency = document.getElementById('leaderEmergency') ? document.getElementById('leaderEmergency').value.trim() : '';
 
                     if (!leaderName || !leaderEmail || !leaderPhone || !leaderNik || !leaderEmergency) {
                         alert('Mohon lengkapi semua detail ketua rombongan (Termasuk NIK dan Kontak Darurat)');
@@ -720,10 +693,10 @@
                     formMembers.value = JSON.stringify(memberData);
                     formMountainId.value = mountainId;
 
-                    document.getElementById('formLeaderName').value = leaderName;
-                    document.getElementById('formLeaderPhone').value = leaderPhone;
-                    document.getElementById('formLeaderNik').value = leaderNik;
-                    document.getElementById('formLeaderEmergency').value = leaderEmergency;
+                    if(formLeaderName) formLeaderName.value = leaderName;
+                    if(formLeaderPhone) formLeaderPhone.value = leaderPhone;
+                    if(formLeaderNik) formLeaderNik.value = leaderNik;
+                    if(formLeaderEmergency) formLeaderEmergency.value = leaderEmergency;
 
                     bookingForm.submit();
                 }
@@ -735,3 +708,4 @@
             transform: translateY(20px);
         }
     </style>
+@endpush

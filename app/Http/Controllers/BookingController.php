@@ -10,10 +10,20 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class BookingController extends Controller
 {
-    public function index(){
-        $user = Auth::user();
+    private function getMountainPricing($mountainId = 1)
+    {
+        return [
+            'entrance_fee' => 25000,
+            'climber_fee'  => 25000
+        ];
+    }
 
-        return view('booking', compact('user'));
+    public function index()
+    {
+        $user = Auth::user();
+        $pricing = $this->getMountainPricing(1); // Ambil harga
+
+        return view('booking', compact('user', 'pricing'));
     }
 
     public function booking(){
@@ -87,13 +97,17 @@ class BookingController extends Controller
 
         $hike_date = Carbon::parse($booking->hike_date);
         $return_date = Carbon::parse($booking->return_date);
-        $days = (int) ceil($hike_date->diffInDays($return_date));
 
-        $entranceFee = $days * 25000;
-        $climberFee = $booking->team_size * 150000;
+        $days = (int) ceil($hike_date->diffInDays($return_date));
+        if ($days === 0) $days = 1;
+
+        $pricing = $this->getMountainPricing($booking->mountain_id);
+
+        $entranceFee = $days * $pricing['entrance_fee'];
+        $climberFee = $booking->team_size * $pricing['climber_fee'];
         $totalPrice = $entranceFee + $climberFee;
 
-        return view('booking-payment', compact('booking', 'totalPrice'));
+        return view('booking-payment', compact('booking', 'totalPrice', 'entranceFee', 'climberFee'));
     }
 
     public function approve($id)
