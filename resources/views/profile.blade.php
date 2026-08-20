@@ -81,7 +81,37 @@
                         <div>
                             <label class="block text-xs font-medium text-neutral-400 mb-1">Nomor Telepon</label>
                             <div class="text-base font-medium text-neutral-900">
-                                {{ $user->phone ?? '-' }}
+                                {{ $user->phone ?? 'Belum diisi' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NIK (KTP) -->
+                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-neutral-50 border border-neutral-100">
+                        <div class="w-10 h-10 rounded-full bg-[#1B4965]/10 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-400 mb-1">NIK (KTP)</label>
+                            <div class="text-base font-medium text-neutral-900">
+                                {{ $user->nik ?? 'Belum diisi' }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kontak Darurat -->
+                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-neutral-50 border border-neutral-100">
+                        <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-400 mb-1">Kontak Darurat</label>
+                            <div class="text-base font-medium text-neutral-900">
+                                {{ $user->emergency_contact ?? 'Belum diisi' }}
                             </div>
                         </div>
                     </div>

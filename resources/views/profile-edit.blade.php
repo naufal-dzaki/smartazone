@@ -68,6 +68,26 @@
                         @enderror
                     </div>
 
+                    <div class="space-y-1.5">
+                        <label for="nik"
+                            class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">NIK (Sesuai KTP)</label>
+                        <input type="number" id="nik" name="nik" value="{{ old('nik', $user->nik) }}" placeholder="16 Digit NIK"
+                            class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
+                        @error('nik')
+                            <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="emergency_contact"
+                            class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Emergency Contact</label>
+                        <input type="tel" id="emergency_contact" name="emergency_contact" value="{{ old('emergency_contact', $user->emergency_contact) }}" placeholder="No. HP Darurat Keluarga"
+                            class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
+                        @error('emergency_contact')
+                            <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="pt-4">
                         <button type="submit"
                             class="w-full bg-[#1B4965] text-white font-bold py-4 px-6 rounded-full transition-all hover:bg-[#153a51] hover:shadow-lg flex items-center justify-center gap-3 group">

@@ -61,12 +61,16 @@ class ProfileController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'phone' => 'nullable|string|max:20',
+            'nik' => 'nullable|string|max:16',
+            'emergency_contact' => 'nullable|string|max:20',
         ]);
 
         $user->update([
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
+            'nik' => $request->nik,
+            'emergency_contact' => $request->emergency_contact,
         ]);
 
         return redirect()->route('profile')->with('success', 'Profile updated successfully');
