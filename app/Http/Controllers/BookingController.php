@@ -27,22 +27,34 @@ class BookingController extends Controller
             'hike_date' => ['required', 'date'],
             'return_date' => ['required', 'date', 'after_or_equal:hike_date'],
             'team_size' => ['required', 'integer', 'min:1'],
-            'members' => ['nullable', 'string'], // Changed from array to string (JSON)
+            'members' => ['nullable', 'string'],
+            'leader_name' => ['required', 'string'],
+            'leader_phone' => ['required', 'string'],
+            'leader_nik' => ['required', 'string'],
+            'leader_emergency' => ['required', 'string'],
         ]);
 
-        $userId = Auth::id();
+        $user = Auth::user();
+
+        DB::table('users')->where('id', $user->id)->update([
+            'name' => request('leader_name'),
+            'phone' => request('leader_phone'),
+            'nik' => request('leader_nik'),
+            'emergency_contact' => request('leader_emergency'),
+            'updated_at' => now()
+        ]);
+
         $mountainId = (int) request('mountain_id', 1);
         $hike_date = Carbon::parse(request('hike_date'));
         $return_date = Carbon::parse(request('return_date'));
         $teamSize = (int) request('team_size');
 
-        // Decode the JSON string members
         $members = json_decode(request('members', '[]'), true);
 
         $totalDurationMinutes = $return_date->diffInMinutes($hike_date);
 
         $bookingId = DB::table('mountain_bookings')->insertGetId([
-            'user_id' => $userId,
+            'user_id' => $user->id,
             'mountain_id' => $mountainId,
             'hike_date' => $hike_date->toDateString(),
             'return_date' => $return_date->toDateString(),

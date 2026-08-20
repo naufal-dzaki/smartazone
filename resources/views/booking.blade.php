@@ -162,6 +162,18 @@
                                         value="{{ auth()->user()->phone ?? '' }}"
                                         class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
                                 </div>
+                                <div class="space-y-1.5">
+                                    <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">NIK (Sesuai KTP)</label>
+                                    <input type="number" id="leaderNik" placeholder="Masukkan 16 Digit NIK"
+                                        value="{{ auth()->user()->nik ?? '' }}"
+                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Kontak Darurat</label>
+                                    <input type="tel" id="leaderEmergency" placeholder="No. HP Darurat Keluarga"
+                                        value="{{ auth()->user()->emergency_contact ?? '' }}"
+                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
+                                </div>
                             </div>
                         </section>
 
@@ -269,6 +281,11 @@
             <input type="hidden" name="team_size" id="formTeamSize">
             <input type="hidden" name="members" id="formMembers">
             <input type="hidden" name="mountain_id" id="formMountainId" value="1">
+
+            <input type="hidden" name="leader_name" id="formLeaderName">
+            <input type="hidden" name="leader_phone" id="formLeaderPhone">
+            <input type="hidden" name="leader_nik" id="formLeaderNik">
+            <input type="hidden" name="leader_emergency" id="formLeaderEmergency">
         </form>
     @endauth
     </div>
@@ -681,15 +698,16 @@
                     const leaderName = document.getElementById('leaderName').value.trim();
                     const leaderEmail = document.getElementById('leaderEmail').value.trim();
                     const leaderPhone = document.getElementById('leaderPhone').value.trim();
+                    const leaderNik = document.getElementById('leaderNik').value.trim(); // Baru
+                    const leaderEmergency = document.getElementById('leaderEmergency').value.trim(); // Baru
 
-                    if (!leaderName || !leaderEmail || !leaderPhone) {
-                        alert('Mohon lengkapi semua detail ketua');
+                    if (!leaderName || !leaderEmail || !leaderPhone || !leaderNik || !leaderEmergency) {
+                        alert('Mohon lengkapi semua detail ketua rombongan (Termasuk NIK dan Kontak Darurat)');
                         return;
                     }
 
                     if (memberData.length > 0) {
-                        const incompletemembers = memberData.filter(m => !m.name.trim() || !m.email
-                            .trim() || !m.phone.trim() || !m.nik.trim());
+                        const incompletemembers = memberData.filter(m => !m.name.trim() || !m.email.trim() || !m.phone.trim() || !m.nik.trim());
                         if (incompletemembers.length > 0) {
                             alert('Mohon lengkapi semua detail anggota');
                             return;
@@ -701,6 +719,12 @@
                     formTeamSize.value = parseInt(climberCount.value) || 1;
                     formMembers.value = JSON.stringify(memberData);
                     formMountainId.value = mountainId;
+
+                    document.getElementById('formLeaderName').value = leaderName;
+                    document.getElementById('formLeaderPhone').value = leaderPhone;
+                    document.getElementById('formLeaderNik').value = leaderNik;
+                    document.getElementById('formLeaderEmergency').value = leaderEmergency;
+
                     bookingForm.submit();
                 }
             });
