@@ -1,319 +1,198 @@
 @extends('main-layout')
 
 @section('content')
-    <div class="bg-white min-h-screen font-sans text-neutral-900 pb-32">
-        <!-- Header - Solid Brand Color -->
-        <div class="bg-[#1B4965] px-6 pt-16 pb-12 rounded-b-[2.5rem] shadow-xl shadow-[#1B4965]/10 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none">
-            </div>
+    <div class="bg-gray-50 min-h-screen font-sans text-gray-900 pb-32">
 
-            <a href="/profile" class="absolute left-6 top-6 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20 backdrop-blur-md z-20">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M15 19l-7-7 7-7" />
-                </svg>
-            </a>
-
-            <div class="relative z-10 text-center mt-4 opacity-0 animate-enter">
-                <h1 class="text-3xl font-medium tracking-tight text-white mb-2">
-                    Pesanan Saya
-                </h1>
-                <p class="text-sm text-white/70 font-medium tracking-wide">
-                    Riwayat petualangan Anda
-                </p>
-            </div>
-        </div>
-
-        <!-- Stats Bar -->
-        <div class="px-6 -mt-8 relative z-20 opacity-0 animate-enter" style="animation-delay: 0.1s">
-            <div class="bg-white rounded-2xl shadow-lg shadow-neutral-100 border border-neutral-100 p-6 flex justify-between items-center">
-                @php
-                    $totalBookings = $bookings->count();
-                    $completedBookings = $bookings->where('status', 'completed')->count();
-                    $activeBookings = $bookings->whereIn('status', ['active', 'checked_in'])->count();
-                @endphp
-                <div class="text-center flex-1">
-                    <p class="text-2xl font-semibold text-[#1B4965]">{{ $totalBookings }}</p>
-                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mt-1">Total</p>
-                </div>
-                <div class="w-px h-8 bg-neutral-100"></div>
-                <div class="text-center flex-1">
-                    <p class="text-2xl font-semibold text-[#1B4965]">{{ $completedBookings }}</p>
-                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mt-1">Selesai</p>
-                </div>
-                <div class="w-px h-8 bg-neutral-100"></div>
-                <div class="text-center flex-1">
-                    <p class="text-2xl font-semibold text-[#FFD166]">{{ $activeBookings }}</p>
-                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mt-1">Aktif</p>
-                </div>
-            </div>
-        </div>
-
-        @guest
-            <div class="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center">
-                <div class="w-20 h-20 bg-neutral-100 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-10 h-10 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                    </svg>
-                </div>
-                <h2 class="text-2xl font-bold text-neutral-900 mb-2">Akses Diperlukan</h2>
-                <p class="text-sm text-neutral-500 mb-8 max-w-xs mx-auto leading-relaxed">
-                    Silakan masuk atau daftar untuk melihat riwayat pemesanan Anda.
-                </p>
-                <div class="flex flex-col gap-3 w-full max-w-xs">
-                    <a href="{{ route('auth') }}"
-                        class="w-full py-3.5 bg-[#1B4965] text-white text-sm font-bold uppercase tracking-wider rounded-full hover:bg-[#153a51] transition-colors shadow-lg shadow-[#1B4965]/20">
-                        Masuk
-                    </a>
-                    <a href="{{ route('auth') }}"
-                        class="w-full py-3.5 bg-white text-[#1B4965] border border-[#1B4965]/20 text-sm font-bold uppercase tracking-wider rounded-full hover:bg-neutral-50 transition-colors">
-                        Daftar
-                    </a>
-                </div>
-            </div>
-        @endguest
-
-        @auth
-            <!-- Booking List -->
-            <div class="px-6 mt-8 space-y-6">
-                @forelse ($bookings as $index => $booking)
-                    @php
-                        $isPending = $booking->status === 'pending';
-                        $isActive = $booking->status === 'active';
-                        $isCompleted = $booking->status === 'completed';
-                        $isCancelled = $booking->status === 'cancelled';
-                        $isCheckedIn = $booking->status === 'checked_in';
-
-                        $startDate = \Carbon\Carbon::parse($booking->start_time)->format('d M Y');
-                        $endDate = \Carbon\Carbon::parse($booking->end_time)->format('d M Y');
-
-                        $start = \Carbon\Carbon::parse($booking->start_time);
-                        $end = \Carbon\Carbon::parse($booking->end_time);
-                        $nights = $start->diffInDays($end);
-                        $days = $nights + 1;
-                        $durationText = $days . ' Hari ' . $nights . ' Malam';
-
-                        $trackUrl = url('/track?code=' . $booking->qr_code);
-                        $waText = "Halo! Pantau perjalanan pendakian saya di {$booking->mountain_name} secara Live.\n\nKode Tracking: *{$booking->qr_code}*\nLink: {$trackUrl}";
-                        $waMessage = rawurlencode($waText);
-                    @endphp
-
-                    <div class="group bg-white rounded-2xl border border-neutral-200 p-6 hover:border-[#1B4965] transition-all duration-100 opacity-0 animate-enter cursor-pointer shadow-sm hover:shadow-md"
-                        style="animation-delay: {{ $index * 0.1 + 0.2 }}s;"
-                        onclick="openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }}, '{{ $booking->qr_code }}')">
-
-                        <!-- Header: Name & Status -->
-                        <div class="flex justify-between items-start mb-6">
-                            <div>
-                                <h3 class="text-lg font-bold text-neutral-900 group-hover:text-[#1B4965] transition-colors">
-                                    {{ $booking->mountain_name }}
-                                </h3>
-                                <p class="text-[10px] text-neutral-400 font-bold uppercase tracking-widest mt-1">
-                                    Booking ID: #BRO-2025-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}
-                                </p>
-                            </div>
-                            @if ($isPending)
-                                <span class="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold uppercase tracking-wider rounded-full border border-blue-200 shadow-sm">
-                                    Pending
-                                </span>
-                            @elseif ($isActive || $isCheckedIn)
-                                <span class="px-3 py-1 bg-[#FFD166]/10 text-[#FFD166] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#FFD166]/20">
-                                    Aktif
-                                </span>
-                            @elseif ($isCompleted)
-                                <span class="px-3 py-1 bg-[#1B4965]/10 text-[#1B4965] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#1B4965]/20">
-                                    Selesai
-                                </span>
-                            @elseif ($isCancelled)
-                                <span class="px-3 py-1 bg-neutral-100 text-neutral-500 text-[10px] font-bold uppercase tracking-wider rounded-full border border-neutral-200">
-                                    Dibatalkan
-                                </span>
-                            @endif
-                        </div>
-
-                        <!-- Info Grid -->
-                        <div class="grid grid-cols-3 gap-4 mb-6 border-y border-neutral-100 py-4">
-                            <!-- Date -->
-                            <div class="space-y-1">
-                                <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Tanggal</p>
-                                <p class="text-xs font-semibold text-neutral-900">{{ $startDate }}</p>
-                            </div>
-
-                            <!-- Duration -->
-                            <div class="space-y-1">
-                                <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Durasi</p>
-                                <p class="text-xs font-semibold text-neutral-900">
-                                    {{ $durationText }}
-                                </p>
-                            </div>
-
-                            <!-- Team -->
-                            <div class="space-y-1">
-                                <p class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Tim</p>
-                                <div class="flex items-center gap-1.5">
-                                    <svg class="w-3.5 h-3.5 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                    </svg>
-                                    <p class="text-xs font-semibold text-neutral-900">{{ $booking->team_size }} Pendaki</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="flex gap-3 pt-4 border-t border-neutral-100">
-                            <button class="flex-1 py-2.5 bg-neutral-50 text-neutral-600 text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-neutral-100 transition-colors"
-                                onclick="event.stopPropagation(); openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $booking->status }}', '{{ $durationText }}', {{ $booking->avg_rating ?? 0 }}, {{ $booking->team_size }}, '{{ $booking->qr_code }}')">
-                                Lihat Detail
-                            </button>
-
-                            @if ($isPending)
-                                <a href="{{ route('booking.payment', $booking->id) }}"
-                                    onclick="event.stopPropagation()"
-                                    class="flex-1 py-2.5 bg-[#FFD166] text-[#1B4965] text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#F4C453] transition-colors text-center">
-                                    Selesaikan Pembayaran
-                                </a>
-                            @elseif ($isActive || $isCheckedIn)
-                                <a href="{{ route('booking.ticket', $booking->id) }}"
-                                    target="_blank"
-                                    onclick="event.stopPropagation()"
-                                    class="flex-1 py-2.5 bg-[#1B4965] text-white text-[10px] font-bold uppercase tracking-wider rounded-xl hover:bg-[#153a51] transition-colors text-center">
-                                    Tampilkan QR Tiket
-                                </a>
-                            @elseif ($isCompleted)
-                                <button onclick="event.stopPropagation();"
-                                    class="flex-1 py-2.5 border border-neutral-200 text-neutral-400 text-[10px] font-bold uppercase tracking-wider rounded-xl cursor-default text-center">
-                                    Pendakian Selesai
-                                </button>
-                            @endif
-
-                            @if(!in_array($booking->status, ['pending', 'cancelled']))
-                            <div class="relative group/wa inline-block" onclick="event.stopPropagation()">
-
-                                <div class="w-32 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/wa:block px-3 py-2 bg-neutral-900 text-white text-xs text-center leading-relaxed rounded-md shadow-md z-10 transition-all">
-                                    Bagikan kode pendakian anda.
-                                    <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-neutral-900"></div>
-                                </div>
-
-                                <a href="https://wa.me/?text={{ $waMessage }}"
-                                    target="_blank"
-                                    class="inline-flex items-center justify-center p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full transition-colors">
-                                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                                        <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-                                    </svg>
-                                </a>
-                            </div>
-                            @endif
-                        </div>
-                    </div>
-                @empty
-                    <div class="py-20 text-center opacity-0 animate-enter" style="animation-delay: 0.2s">
-                        <div class="w-16 h-16 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8 text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-medium text-neutral-900 mb-1">Belum Ada Pesanan</h3>
-                        <p class="text-sm text-neutral-500 mb-6">Mulai petualangan pertama Anda hari ini.</p>
-                        <a href="/booking"
-                            class="inline-block px-8 py-3 bg-[#1B4965] text-white text-xs font-bold uppercase tracking-wider rounded-full hover:bg-[#153a51] transition-colors">
-                            Pesan Sekarang
-                        </a>
-                    </div>
-                @endforelse
-            </div>
-        @endauth
-    </div>
-
-    <!-- Booking Detail Modal -->
-    <div id="bookingDetailModal"
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <div class="relative bg-[#1B4965] p-8 pb-12 overflow-hidden">
-                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2">
-                </div>
-
-                <button onclick="closeBookingDetail()"
-                    class="absolute right-4 top-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all text-white">
+        <!-- HEADER SECTION -->
+        <section class="bg-[#1B4965] px-5 py-14 text-white sm:px-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+            <div class="mx-auto max-w-6xl relative z-10 animate-enter">
+                <a href="/profile" class="mb-6 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20 backdrop-blur-md text-white">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
+                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M15 19l-7-7 7-7" />
                     </svg>
-                </button>
+                </a>
+                <p class="mb-3 text-sm font-bold uppercase tracking-[.2em] text-white/60">Aktivitas Akun</p>
+                <h1 class="font-serif text-4xl font-bold sm:text-5xl">Riwayat Pesanan</h1>
+            </div>
+        </section>
 
-                <div class="text-center relative z-10">
-                    <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 flex items-center justify-center mx-auto mb-4">
-                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+            
+            @php
+                $totalBookings = $bookings->count();
+                $completedBookings = $bookings->where('status', 'completed')->count();
+                $activeBookings = $bookings->whereIn('status', ['active', 'checked_in'])->count();
+            @endphp
+
+            <!-- STATS GRID -->
+            <div class="grid gap-4 sm:grid-cols-3 opacity-0 animate-enter" style="animation-delay: 0.1s">
+                <section class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-widest">Total Pesanan</p>
+                    <p class="mt-2 font-serif text-4xl font-bold text-[#1B4965]">{{ $totalBookings }}</p>
+                </section>
+                <section class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-widest">Pesanan Selesai</p>
+                    <p class="mt-2 font-serif text-4xl font-bold text-[#1B4965]">{{ $completedBookings }}</p>
+                </section>
+                <section class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-widest">Pesanan Aktif</p>
+                    <p class="mt-2 font-serif text-4xl font-bold text-[#FFD166]">{{ $activeBookings }}</p>
+                </section>
+            </div>
+
+            @guest
+                <div class="flex flex-col items-center justify-center min-h-[40vh] mt-8 text-center opacity-0 animate-enter" style="animation-delay: 0.2s">
+                    <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                     </div>
-                    <h2 id="modalMountainName" class="text-2xl font-medium text-white mb-1"></h2>
-                    <p id="modalDateRange" class="text-sm text-white/70 font-medium"></p>
-                    <div id="modalStatusBadge"
-                        class="mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full">
-                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Akses Diperlukan</h2>
+                    <p class="text-sm text-gray-500 mb-8 max-w-xs mx-auto leading-relaxed">Silakan masuk untuk melihat riwayat pemesanan Anda.</p>
+                    <a href="{{ route('auth') }}" class="py-3.5 px-8 bg-[#1B4965] text-white text-sm font-bold uppercase tracking-wider rounded-xl hover:bg-[#153a51] transition-colors shadow-lg">Masuk</a>
+                </div>
+            @endguest
+
+            @auth
+                <!-- BOOKING LIST -->
+                <div class="mt-8 flex flex-col gap-4">
+                    @forelse ($bookings as $index => $booking)
+                        @php
+                            $isPending = $booking->status === 'pending';
+                            $isActive = $booking->status === 'active' || $booking->status === 'checked_in';
+                            $isCompleted = $booking->status === 'completed';
+                            $isCancelled = $booking->status === 'cancelled';
+
+                            $startDate = \Carbon\Carbon::parse($booking->start_time)->format('d M Y');
+                            $endDate = \Carbon\Carbon::parse($booking->end_time)->format('d M Y');
+                            $nights = \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time));
+                            $days = $nights + 1;
+                            $durationText = $days . ' Hari ' . $nights . ' Malam';
+
+                            $trackUrl = url('/track?code=' . $booking->qr_code);
+                            $waText = "Halo! Pantau perjalanan pendakian saya di {$booking->mountain_name} secara Live.\n\nKode Tracking: *{$booking->qr_code}*\nLink: {$trackUrl}";
+                            $waMessage = rawurlencode($waText);
+                            
+                            $statusLabel = $isPending ? 'Pending' : ($isActive ? 'Aktif' : ($isCompleted ? 'Selesai' : 'Batal'));
+                        @endphp
+
+                        <section class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between opacity-0 animate-enter" style="animation-delay: {{ $index * 0.1 + 0.2 }}s">
+                            <!-- Left Info -->
+                            <div>
+                                <div class="flex items-center gap-3">
+                                    <h2 class="text-lg font-bold text-gray-900">{{ $booking->mountain_name }}</h2>
+                                    @if($isPending)
+                                        <span class="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-700 border border-orange-200">Pending</span>
+                                    @elseif($isActive)
+                                        <span class="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 border border-emerald-200">Aktif</span>
+                                    @elseif($isCompleted)
+                                        <span class="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 border border-gray-200">Selesai</span>
+                                    @else
+                                        <span class="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700 border border-red-200">Dibatalkan</span>
+                                    @endif
+                                </div>
+                                <p class="mt-3 flex flex-wrap gap-4 text-sm text-gray-500">
+                                    <span class="flex items-center gap-2 font-medium">
+                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        {{ $startDate }} — {{ $endDate }}
+                                    </span>
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                                        {{ $durationText }}
+                                    </span>
+                                    <span class="flex items-center gap-1.5 font-medium">
+                                        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+                                        {{ $booking->team_size }} pendaki
+                                    </span>
+                                </p>
+                                <p class="mt-2 text-xs font-bold text-gray-400 uppercase tracking-widest">ID Booking: #BRO-2025-{{ str_pad($booking->id, 3, '0', STR_PAD_LEFT) }}</p>
+                            </div>
+
+                            <!-- Right Actions -->
+                            <div class="flex flex-wrap gap-3 mt-2 sm:mt-0">
+                                <button onclick="openBookingDetail({{ $booking->id }}, '{{ $booking->mountain_name }}', '{{ $startDate }}', '{{ $endDate }}', '{{ $statusLabel }}', '{{ $durationText }}', {{ $booking->team_size }}, '{{ $booking->qr_code }}', '{{ $waMessage }}')" 
+                                    class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 px-4 py-2.5 text-xs font-bold text-gray-700 transition-colors uppercase tracking-wider">
+                                    Detail <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                                
+                                @if($isPending)
+                                    <a href="{{ route('booking.payment', $booking->id) }}" class="flex items-center gap-2 rounded-xl bg-[#FFD166] hover:bg-[#F4C453] px-4 py-2.5 text-xs font-bold text-[#1B4965] shadow-sm transition-colors uppercase tracking-wider">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg> 
+                                        Bayar
+                                    </a>
+                                @elseif($isActive)
+                                    <a href="{{ route('booking.ticket', $booking->id) }}" target="_blank" class="flex items-center gap-2 rounded-xl bg-[#1B4965] hover:bg-[#153a51] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-colors uppercase tracking-wider">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg> 
+                                        Tiket QR
+                                    </a>
+                                @endif
+                            </div>
+                        </section>
+                    @empty
+                        <div class="py-20 text-center opacity-0 animate-enter" style="animation-delay: 0.2s">
+                            <div class="w-16 h-16 bg-white border border-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+                                <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900 mb-1">Belum Ada Pesanan</h3>
+                            <p class="text-sm text-gray-500 mb-6">Mulai petualangan pertama Anda hari ini.</p>
+                            <a href="/booking" class="inline-block px-8 py-3.5 bg-[#1B4965] text-white text-xs font-bold uppercase tracking-wider rounded-xl hover:bg-[#153a51] transition-colors shadow-lg">Pesan Sekarang</a>
+                        </div>
+                    @endforelse
+                </div>
+            @endauth
+        </div>
+    </div>
+
+    <div id="bookingDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/60 p-5 backdrop-blur-sm" onclick="closeBookingDetail()">
+        <div class="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl transition-all" onclick="event.stopPropagation()">
+            
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Detail Booking</p>
+                    <h2 id="modalMountainName" class="mt-1 text-2xl font-bold text-gray-900">Gunung Name</h2>
+                </div>
+                <button onclick="closeBookingDetail()" class="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <div class="mt-6 grid gap-4 rounded-2xl bg-gray-50 border border-gray-100 p-6 text-sm">
+                <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+                    <span class="text-gray-500">ID Booking</span>
+                    <strong class="text-gray-900" id="modalBookingId">#BRO-2025-000</strong>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+                    <span class="text-gray-500">Jadwal</span>
+                    <strong class="text-gray-900" id="modalDateRange">DD MM YYYY - DD MM YYYY</strong>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-200 pb-3">
+                    <span class="text-gray-500">Durasi</span>
+                    <strong class="text-gray-900" id="modalDuration">0 Hari</strong>
+                </div>
+                <div class="flex justify-between items-center pb-1">
+                    <span class="text-gray-500">Jumlah Tim</span>
+                    <strong class="text-gray-900" id="modalTeamSize">0 Pendaki</strong>
                 </div>
             </div>
 
-            <div class="px-6 -mt-6 relative z-10 pb-8 space-y-6">
-                <!-- Info Cards -->
-                <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div class="bg-neutral-50 p-3 rounded-xl">
-                        <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1">Check-in</p>
-                        <p id="modalCheckIn" class="text-sm font-bold text-neutral-900">-</p>
-                    </div>
-                    <div class="bg-neutral-50 p-3 rounded-xl">
-                        <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1">Check-out</p>
-                        <p id="modalCheckOut" class="text-sm font-bold text-neutral-900">-</p>
-                    </div>
-                    <div class="bg-neutral-50 p-3 rounded-xl">
-                        <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1">Durasi</p>
-                        <p id="modalDuration" class="text-sm font-bold text-neutral-900">-</p>
-                    </div>
-                    <div class="bg-neutral-50 p-3 rounded-xl">
-                        <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1">Ukuran Tim</p>
-                        <div class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                            </svg>
-                            <p id="modalTeamSize" class="text-sm font-bold text-neutral-900">-</p>
-                        </div>
-                    </div>
+            <div class="mt-6 text-center" id="qrContainer">
+                <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-3">Kode Tracking & Tiket</p>
+                <div class="bg-white p-3 rounded-2xl inline-block border border-gray-200 shadow-sm">
+                    <img id="modalQrImage" src="" alt="QR Code" class="w-32 h-32 object-contain mx-auto">
+                    <p class="text-sm text-gray-900 font-bold font-mono mt-2 tracking-widest" id="modalQrText"></p>
                 </div>
+            </div>
 
-                <div id="modalRatingSection" class="pt-6 border-t border-neutral-100">
-                    <div class="flex items-center justify-between">
-                        <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold">Rating</p>
-                        <div class="flex items-center gap-2">
-                            <div id="modalStars" class="flex gap-0.5"></div>
-                            <span id="modalRatingValue" class="text-sm font-bold text-neutral-900"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- QR Code -->
-                <div class="text-center mb-6">
-                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-3">Kode QR & Tracking</p>
-                    <div class="bg-neutral-50 p-4 rounded-2xl inline-block border border-neutral-100">
-                        <div class="w-52 h-52 bg-white rounded-xl flex items-center justify-center border border-neutral-100">
-                            <img id="modalQrImage" src="" alt="QR Code" class="w-36 h-36 object-contain">
-                        </div>
-                        <p class="text-sm text-neutral-900 font-bold font-mono mt-3" id="modalBookingId"></p>
-                    </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="flex gap-3 pt-4">
-                    <button id="downloadTicketBtn"
-                        class="flex-1 py-3 bg-[#1B4965] text-white text-xs font-bold uppercase tracking-wider rounded-full hover:bg-[#153a51] transition-colors">
-                        Unduh Tiket
-                    </button>
-                    <button onclick="closeBookingDetail()"
-                        class="flex-1 py-3 bg-white border border-neutral-200 text-neutral-600 text-xs font-bold uppercase tracking-wider rounded-full hover:bg-neutral-50 transition-colors">
-                        Tutup
-                    </button>
-                </div>
+            <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                <a href="#" id="waShareBtn" target="_blank" class="flex-1 flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 uppercase tracking-wider">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg> 
+                    Bagikan Lacak
+                </a>
+                <button id="downloadTicketBtn" class="flex-1 flex items-center justify-center gap-2 rounded-xl bg-gray-900 px-5 py-3.5 text-xs font-bold text-white transition hover:bg-gray-800 shadow-md uppercase tracking-wider">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg> 
+                    Unduh Tiket
+                </button>
             </div>
         </div>
     </div>
@@ -321,65 +200,40 @@
     @push('scripts')
         <script>
             document.addEventListener("DOMContentLoaded", (event) => {
-                gsap.to(".animate-enter", {
-                    y: 0,
-                    opacity: 1,
-                    duration: 0.8,
-                    stagger: 0.1,
-                    ease: "power2.out"
-                });
+                if(typeof gsap !== 'undefined') {
+                    gsap.to(".animate-enter", { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out" });
+                }
             });
 
-            function openBookingDetail(id, name, start, end, status, durationText, rating, teamSize, qrCode) {
+            function openBookingDetail(id, name, start, end, status, durationText, teamSize, qrCode, waMessage) {
                 const modal = document.getElementById('bookingDetailModal');
+                const cleanId = String(id).padStart(3, '0');
+                
                 document.getElementById('modalMountainName').textContent = name;
+                document.getElementById('modalBookingId').textContent = `#BRO-2025-${cleanId}`;
                 document.getElementById('modalDateRange').textContent = `${start} — ${end}`;
-                document.getElementById('modalCheckIn').textContent = start;
-                document.getElementById('modalCheckOut').textContent = end;
-
-                document.getElementById('modalBookingId').textContent = (qrCode && qrCode !== 'null') ? qrCode : `#BRO-2025-${String(id).padStart(3, '0')}`;
-
-                document.getElementById('modalTeamSize').textContent = `${teamSize} Pendaki`;
                 document.getElementById('modalDuration').textContent = durationText;
+                document.getElementById('modalTeamSize').textContent = `${teamSize} Pendaki`;
+                
+                const qrText = (qrCode && qrCode !== 'null') ? qrCode : `BRO-2025-${cleanId}`;
+                document.getElementById('modalQrText').textContent = qrText;
                 document.getElementById('modalQrImage').src = `/booking/${id}/qr`;
 
                 const downloadBtn = document.getElementById('downloadTicketBtn');
-                downloadBtn.onclick = function() {
-                    window.open(`/booking/${id}/ticket`, '_blank');
-                };
+                const waBtn = document.getElementById('waShareBtn');
+                const qrContainer = document.getElementById('qrContainer');
 
-                const badge = document.getElementById('modalStatusBadge');
+                downloadBtn.onclick = function() { window.open(`/booking/${id}/ticket`, '_blank'); };
+                waBtn.href = `https://wa.me/?text=${waMessage}`;
 
-                if (status === 'pending') {
-                    badge.textContent = 'Menunggu Pembayaran';
-                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-blue-500/20 text-blue-200 border border-blue-500/30';
+                if(status === 'Pending' || status === 'Batal') {
+                    qrContainer.style.display = 'none';
                     downloadBtn.style.display = 'none';
-                } else if (status === 'active' || status === 'checked_in') {
-                    badge.textContent = status === 'active' ? 'Active' : 'Checked In';
-                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#FFD166] text-[#1B4965]';
-                    downloadBtn.style.display = 'block';
-                } else if (status === 'completed') {
-                    badge.textContent = 'Completed';
-                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-white text-[#1B4965]';
-                    downloadBtn.style.display = 'block';
+                    waBtn.style.display = 'none';
                 } else {
-                    badge.textContent = 'Cancelled';
-                    badge.className = 'mt-4 inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-white/20 text-white';
-                    downloadBtn.style.display = 'none';
-                }
-
-                const ratingSection = document.getElementById('modalRatingSection');
-                if (rating > 0) {
-                    ratingSection.classList.remove('hidden');
-                    const stars = document.getElementById('modalStars');
-                    stars.innerHTML = '';
-                    for (let i = 1; i <= 5; i++) {
-                        stars.innerHTML +=
-                            `<svg class="w-3 h-3 ${i <= rating ? 'text-[#FFD166]' : 'text-neutral-200'}" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
-                    }
-                    document.getElementById('modalRatingValue').textContent = rating.toFixed(1);
-                } else {
-                    ratingSection.classList.add('hidden');
+                    qrContainer.style.display = 'block';
+                    downloadBtn.style.display = 'flex';
+                    waBtn.style.display = 'flex';
                 }
 
                 modal.classList.remove('hidden');
@@ -393,15 +247,7 @@
                 modal.classList.remove('flex');
                 document.body.style.overflow = 'auto';
             }
-
-            document.getElementById('bookingDetailModal').addEventListener('click', function(e) {
-                if (e.target === this) closeBookingDetail();
-            });
         </script>
-        <style>
-            .animate-enter {
-                transform: translateY(20px);
-            }
-        </style>
+        <style> .animate-enter { transform: translateY(20px); } </style>
     @endpush
 @endsection
