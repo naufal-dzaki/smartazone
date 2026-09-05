@@ -1,275 +1,172 @@
 @extends('main-layout')
 
 @section('content')
-    <!-- Main Container - Functional Swiss Design -->
-    <div class="bg-white min-h-screen font-sans text-neutral-900 pb-32" data-mountain-id="1">
+    <div class="bg-gray-50 min-h-screen font-sans text-gray-900 pb-32" data-mountain-id="1" id="bookingPageRoot">
 
-        <!-- Header - Solid Brand Color -->
-        <div class="bg-[#1B4965] px-6 pt-16 pb-12 rounded-b-[2.5rem] shadow-xl shadow-[#1B4965]/10 relative overflow-hidden">
-            <!-- Background Pattern -->
-            <div
-                class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none">
-            </div>
-
-            <!-- Back Button -->
-            <button onclick="window.history.back()"
-                class="absolute left-6 top-6 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20 backdrop-blur-md z-20 text-white">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M15 19l-7-7 7-7" />
-                </svg>
-            </button>
-
-            <div class="relative z-10 text-center mt-4 opacity-0 animate-enter">
-                <h1 class="text-3xl font-medium tracking-tight text-white mb-2">
-                    Pesan Petualangan Anda
-                </h1>
-                <p class="text-sm text-white/70 font-medium tracking-wide">
-                    Gunung Arjuna · 3.339 MDPL
-                </p>
-            </div>
-        </div>
-
-        @guest
-            <!-- Guest Prompt -->
-            <div class="px-6 py-12 text-center opacity-0 animate-enter" style="animation-delay: 0.1s">
-                <div class="w-20 h-20 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <svg class="w-10 h-10 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        <!-- HEADER SECTION -->
+        <section class="bg-[#1B4965] px-5 py-14 text-white sm:px-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+            <div class="mx-auto max-w-6xl relative z-10 animate-enter">
+                <button onclick="window.history.back()" class="mb-6 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20 backdrop-blur-md text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M15 19l-7-7 7-7" />
                     </svg>
-                </div>
-                <h2 class="text-xl font-semibold text-neutral-900 mb-3">Akses Diperlukan</h2>
-                <p class="text-sm text-neutral-500 mb-8 max-w-xs mx-auto">Silakan masuk untuk melanjutkan proses pemesanan Anda
-                    dengan aman.</p>
-                <div class="flex flex-col gap-3">
-                    <a href="/auth"
-                        class="w-full py-3.5 bg-[#1B4965] text-white text-xs font-bold uppercase tracking-wider rounded-full hover:bg-[#153a51] transition-colors">
-                        Masuk
-                    </a>
-                    <a href="/auth"
-                        class="w-full py-3.5 border border-neutral-200 text-neutral-600 text-xs font-bold uppercase tracking-wider rounded-full hover:bg-neutral-50 transition-colors">
-                        Daftar
-                    </a>
-                </div>
+                </button>
+                <p class="mb-3 text-sm font-bold uppercase tracking-[.2em] text-white/60">Pemesanan Pendakian</p>
+                <h1 class="font-serif text-4xl font-bold sm:text-5xl">Booking Pendakian</h1>
             </div>
-        @endguest
+        </section>
 
-        @if ($errors->any())
-            <div class="fixed top-24 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-6 animate-enter">
-                <div
-                    class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl shadow-lg flex items-start gap-3">
-                    <svg class="w-5 h-5 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <!-- MAIN FORM CONTENT -->
+        <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+            
+            @if ($errors->any())
+                <div class="mb-8 bg-red-50 border border-red-200 text-red-600 px-6 py-4 rounded-2xl shadow-sm flex items-start gap-3 animate-enter">
+                    <svg class="w-6 h-6 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <div>
-                        <h3 class="font-bold text-sm">Mohon periksa masukan Anda</h3>
-                        <ul class="mt-1 list-disc list-inside text-xs">
+                        <h3 class="font-bold">Mohon periksa kembali isian Anda:</h3>
+                        <ul class="mt-2 list-disc list-inside text-sm space-y-1">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
                     </div>
                 </div>
-            </div>
-        @endif
+            @endif
 
-        @auth
-            <div class="px-6 -mt-8 relative z-20">
-                <!-- Progress Steps -->
-                <div class="bg-white rounded-2xl shadow-lg shadow-neutral-100 border border-neutral-100 p-4 mb-8 flex items-center justify-between max-w-sm mx-auto opacity-0 animate-enter"
-                    style="animation-delay: 0.1s">
-                    <div class="flex items-center gap-2">
-                        <div class="w-2 h-2 rounded-full bg-[#1B4965]"></div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-[#1B4965]">Jadwal</span>
-                    </div>
-                    <div class="w-8 h-px bg-neutral-100"></div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-2 h-2 rounded-full bg-neutral-200"></div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Data</span>
-                    </div>
-                    <div class="w-8 h-px bg-neutral-100"></div>
-                    <div class="flex items-center gap-2">
-                        <div class="w-2 h-2 rounded-full bg-neutral-200"></div>
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Bayar</span>
-                    </div>
-                </div>
-
-                <!-- Form Content -->
-                <div class="space-y-8 opacity-0 animate-enter" style="animation-delay: 0.2s">
-                    <!-- Schedule Section -->
-                    <section class="bg-white rounded-3xl border border-neutral-200 p-6 space-y-6">
-                        <div class="flex items-center gap-3 mb-2">
-                            <span
-                                class="w-6 h-6 rounded-full bg-[#1B4965]/10 text-[#1B4965] text-xs font-bold flex items-center justify-center">1</span>
-                            <h2 class="text-sm font-bold uppercase tracking-wide text-neutral-900">Pilih Jadwal</h2>
+            <div class="grid gap-6 lg:grid-cols-[1.25fr_.75fr] items-start">
+                
+                <!-- LEFT COLUMN: Forms -->
+                <div class="flex flex-col gap-6 opacity-0 animate-enter" style="animation-delay: 0.1s">
+                    
+                    <!-- 1. Jadwal & Pendaki -->
+                    <section class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 sm:p-8">
+                        <div class="mb-7 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-[#1B4965]/10 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-6 h-6 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-gray-900">Tanggal & Jumlah Pendaki</h2>
+                                <p class="text-sm text-gray-500">Pilih rencana perjalananmu.</p>
+                            </div>
                         </div>
 
-                        <div class="grid grid-cols-1 gap-5">
-                            <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Keberangkatan</label>
-                                <input type="date" id="departureDate"
-                                    class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                            </div>
-                            <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Kembali</label>
-                                <input type="date" id="returnDate"
-                                    class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                            </div>
-                            <div class="space-y-1.5">
-                                <label
-                                    class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Pendaki</label>
+                        <div class="grid gap-5 sm:grid-cols-2">
+                            <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700 sm:col-span-2">
+                                Tujuan
+                                <select disabled class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-normal text-gray-500 outline-none appearance-none cursor-not-allowed">
+                                    <option>Gunung Arjuno Welirang (3.339 MDPL)</option>
+                                </select>
+                            </label>
+                            <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                                Tanggal keberangkatan
+                                <input type="date" id="departureDate" required class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                            </label>
+                            <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                                Tanggal kepulangan
+                                <input type="date" id="returnDate" required class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                            </label>
+                            <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700 sm:col-span-2 relative">
+                                Jumlah pendaki
                                 <div class="relative">
-                                    <input type="number" id="climberCount" min="1" max="10" value="1"
-                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                                    <span
-                                        class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-neutral-400">Orang</span>
+                                    <input type="number" id="climberCount" min="1" max="15" value="1" class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 font-bold text-lg outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-400">Orang</span>
                                 </div>
-                            </div>
+                            </label>
                         </div>
                     </section>
 
-                    <!-- Data Section (Hidden initially) -->
-                    <div id="formContainer" class="space-y-8 hidden">
-                        <section class="bg-white rounded-3xl border border-neutral-200 p-6 space-y-6">
-                            <div class="flex items-center gap-3 mb-2">
-                                <span
-                                    class="w-6 h-6 rounded-full bg-[#1B4965]/10 text-[#1B4965] text-xs font-bold flex items-center justify-center">2</span>
-                                <h2 class="text-sm font-bold uppercase tracking-wide text-neutral-900">Data Ketua</h2>
-                            </div>
-
-                            <div class="space-y-4">
-                                <div class="space-y-1.5">
-                                    <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Nama
-                                        Lengkap</label>
-                                    <input type="text" id="leaderName" placeholder="Sesuai KTP"
-                                        value="{{ auth()->user()->name ?? '' }}"
-                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
-                                </div>
-                                <div class="space-y-1.5">
-                                    <label
-                                        class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Email</label>
-                                    <input type="email" id="leaderEmail" placeholder="example@email.com"
-                                        value="{{ auth()->user()->email ?? '' }}"
-                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
-                                </div>
-                                <div class="space-y-1.5">
-                                    <label
-                                        class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Telepon</label>
-                                    <input type="tel" id="leaderPhone" placeholder="08xxxxxxxxxx"
-                                        value="{{ auth()->user()->phone ?? '' }}"
-                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
-                                </div>
-                                <div class="space-y-1.5">
-                                    <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">NIK (Sesuai KTP)</label>
-                                    <input type="number" id="leaderNik" placeholder="Masukkan 16 Digit NIK"
-                                        value="{{ auth()->user()->nik ?? '' }}"
-                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
-                                </div>
-                                <div class="space-y-1.5">
-                                    <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest ml-1">Kontak Darurat</label>
-                                    <input type="tel" id="leaderEmergency" placeholder="No. HP Darurat Keluarga"
-                                        value="{{ auth()->user()->emergency_contact ?? '' }}"
-                                        class="w-full px-4 py-3.5 bg-neutral-50 border-0 rounded-xl text-neutral-900 font-medium focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none placeholder:text-neutral-300">
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Member Button -->
-                        <div id="memberDataBtn" class="hidden">
-                            <button onclick="openMemberModal()"
-                                class="w-full group bg-white border border-neutral-200 rounded-2xl p-5 flex items-center justify-between hover:border-[#1B4965] transition-all duration-300 shadow-sm hover:shadow-md">
+                    <!-- Hidden Wrapper that shows after Date is selected -->
+                    <div id="formContainer" class="hidden flex-col gap-6">
+                        
+                        <div>
+                            <button id="memberDataBtn" type="button" onclick="openMemberModal()" class="hidden w-full group rounded-2xl bg-white border border-gray-200 p-5 flex items-center justify-between hover:border-[#1B4965] transition-all shadow-sm">
                                 <div class="flex items-center gap-4">
-                                    <div
-                                        class="w-10 h-10 rounded-full bg-[#1B4965]/5 flex items-center justify-center text-[#1B4965] group-hover:bg-[#1B4965] group-hover:text-white transition-colors">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                        </svg>
+                                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                                     </div>
                                     <div class="text-left">
-                                        <p id="memberBtnText"
-                                            class="font-bold text-neutral-900 text-xs uppercase tracking-wide">Data Anggota</p>
-                                        <p class="text-[10px] text-neutral-400 mt-0.5">Diperlukan untuk asuransi</p>
+                                        <p id="memberBtnText" class="font-bold text-gray-900 text-sm">Data Anggota</p>
+                                        <p class="text-xs text-gray-500 mt-0.5">Wajib dilengkapi</p>
                                     </div>
                                 </div>
-                                <svg class="w-4 h-4 text-neutral-300 group-hover:text-[#1B4965] transition-colors"
-                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                        d="M9 5l7 7-7 7" />
-                                </svg>
                             </button>
                         </div>
 
-                        <!-- Equipment Button -->
-                        <button id="equipmentBtn" disabled
-                            class="hidden w-full group bg-white border border-neutral-200 rounded-2xl p-5 flex items-center justify-between hover:border-[#1B4965] transition-all duration-300 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-neutral-200 disabled:hover:shadow-none">
-                            <div class="flex items-center gap-4">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-[#1B4965]/5 flex items-center justify-center text-[#1B4965] group-hover:bg-[#1B4965] group-hover:text-white transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                                    </svg>
+                        <section class="rounded-2xl bg-white p-6 shadow-sm border border-gray-100 sm:p-8">
+                            <div class="mb-7 flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full bg-[#1B4965]/10 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-[#1B4965]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                                 </div>
-                                <div class="text-left">
-                                    <p class="font-bold text-neutral-900 text-xs uppercase tracking-wide">Sewa Peralatan</p>
-                                    <p class="text-[10px] text-neutral-400 mt-0.5">Opsional · Tenda, Jaket, dll.</p>
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-900">Ketua Rombongan</h2>
+                                    <p class="text-sm text-gray-500">Data utama untuk verifikasi booking.</p>
                                 </div>
                             </div>
-                            <svg class="w-4 h-4 text-neutral-300 group-hover:text-[#1B4965] transition-colors" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M9 5l7 7-7 7" />
-                            </svg>
-                        </button>
 
-                        <!-- Price Summary -->
-                        <div class="bg-neutral-50 rounded-3xl p-6 border border-neutral-100">
-                            <div class="flex items-center gap-3 mb-6">
-                                <div class="w-1 h-4 bg-[#1B4965] rounded-full"></div>
-                                <h3 class="text-xs font-bold uppercase tracking-widest text-neutral-900">Ringkasan Biaya</h3>
+                            <div class="grid gap-5 sm:grid-cols-2">
+                                <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                                    Nama lengkap
+                                    <input type="text" id="leaderName" value="{{ auth()->user()->name ?? '' }}" placeholder="Sesuai KTP" class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                </label>
+                                <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                                    NIK (Sesuai KTP)
+                                    <input type="number" id="leaderNik" value="{{ auth()->user()->nik ?? '' }}" placeholder="16 digit NIK" class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                </label>
+                                <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                                    Email
+                                    <input type="email" id="leaderEmail" value="{{ auth()->user()->email ?? '' }}" placeholder="nama@email.com" class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                </label>
+                                <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                                    Nomor telepon
+                                    <input type="tel" id="leaderPhone" value="{{ auth()->user()->phone ?? '' }}" placeholder="08xxxxxxxxxx" class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                </label>
+                                <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700 sm:col-span-2">
+                                    Kontak darurat
+                                    <input type="tel" id="leaderEmergency" value="{{ auth()->user()->emergency_contact ?? '' }}" placeholder="Nama dan nomor kontak darurat" class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                </label>
                             </div>
+                            
+                            <div class="mt-6 flex items-start gap-3 rounded-xl bg-blue-50/50 p-4 text-sm text-gray-600 border border-blue-100">
+                                <input id="terms" type="checkbox" required class="mt-1 size-4 rounded text-[#1B4965] focus:ring-[#1B4965]" />
+                                <label for="terms" class="cursor-pointer">Saya memahami dan menyetujui SOP pendakian yang berlaku serta memastikan data yang diisi benar.</label>
+                            </div>
+                        </section>
+                    </div>
 
-                            <div class="space-y-3">
-                                <div class="flex justify-between items-center text-sm">
-                                    <span class="text-neutral-500">Tiket Pendakian (<span id="ticketDetailDisplay">1 Org x 1 Hari</span>)</span>
-                                    <span id="ticketFeeDisplay" class="font-semibold text-neutral-900">Rp 0</span>
-                                </div>
-                                {{-- <div class="hidden justify-between items-center text-sm" id="equipmentRow">
-                                    <span class="text-neutral-500">Sewa Peralatan</span>
-                                    <span id="equipmentFee" class="font-semibold text-neutral-900">Rp 0</span>
-                                </div> --}}
+                </div>
 
-                                <div class="pt-4 border-t border-neutral-200 mt-2">
-                                    <div class="flex justify-between items-center">
-                                        <span class="font-bold text-xs uppercase tracking-widest text-neutral-900">Total</span>
-                                        <span id="totalPrice" class="font-bold text-xl text-[#1B4965]">Rp 0</span>
-                                    </div>
+                <!-- RIGHT COLUMN: Sticky Summary -->
+                <aside class="h-fit lg:sticky lg:top-28 opacity-0 animate-enter" style="animation-delay: 0.2s">
+                    <section class="rounded-2xl bg-white p-6 shadow-lg border-t-4 border-[#1B4965] sm:p-8">
+                        <h2 class="text-xl font-bold text-gray-900">Ringkasan biaya</h2>
+                        
+                        <div class="mt-6 flex flex-col gap-4 text-sm">
+                            <div class="flex justify-between items-center pb-4 border-b border-dashed border-gray-200">
+                                <span class="text-gray-500" id="ticketDetailDisplay">Tiket 1 Org × 1 Hari</span>
+                                <span class="font-semibold text-gray-900" id="ticketFeeDisplay">Rp 0</span>
+                            </div>
+                            <div class="pt-2">
+                                <div class="flex justify-between items-center text-lg font-bold">
+                                    <span class="text-gray-900">Total Biaya</span>
+                                    <span class="text-[#1B4965] text-2xl" id="totalPrice">Rp 0</span>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <!-- Submit Button (Static) -->
-                    <div class="pt-4">
-                        <button id="submitBtn" disabled
-                            class="w-full bg-[#1B4965] text-white font-bold py-4 px-6 rounded-full transition-all hover:bg-[#153a51] hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none flex items-center justify-center gap-3 group">
-                            <span class="text-xs uppercase tracking-widest">Lanjut ke Pembayaran</span>
-                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                                    d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                            </svg>
+                        
+                        <button id="submitBtn" disabled type="button" class="w-full mt-8 flex items-center justify-center gap-2 rounded-xl bg-[#1B4965] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-[#1B4965]/20 hover:-translate-y-0.5 hover:bg-[#153a51] transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none">
+                            Lanjutkan Pemesanan <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                         </button>
-                    </div>
-                </div>
+                        <p class="mt-4 text-center text-xs text-gray-400">Pastikan seluruh data dan jadwal telah benar.</p>
+                    </section>
+                </aside>
+
             </div>
         </div>
 
-
-
-        <!-- Hidden Form -->
+        <!-- HIDDEN FORM FOR SUBMISSION -->
         <form id="bookingForm" method="POST" action="{{ route('booking.store') }}" class="hidden">
             @csrf
             <input type="hidden" name="hike_date" id="formHikeDate">
@@ -277,109 +174,57 @@
             <input type="hidden" name="team_size" id="formTeamSize">
             <input type="hidden" name="members" id="formMembers">
             <input type="hidden" name="mountain_id" id="formMountainId" value="1">
-
             <input type="hidden" name="leader_name" id="formLeaderName">
             <input type="hidden" name="leader_phone" id="formLeaderPhone">
             <input type="hidden" name="leader_nik" id="formLeaderNik">
             <input type="hidden" name="leader_emergency" id="formLeaderEmergency">
         </form>
-    @endauth
-    </div>
-
-    <!-- Equipment Modal -->
-    <div id="equipmentModal"
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[85vh] overflow-hidden flex flex-col">
-            <div class="p-6 border-b border-neutral-100 flex items-center justify-between bg-white">
-                <div>
-                    <h2 class="text-sm font-bold text-neutral-900 uppercase tracking-wide">Peralatan</h2>
-                    <p class="text-[10px] text-neutral-500 mt-1">Tambahan opsional</p>
-                </div>
-                <button id="closeModal" class="p-2 hover:bg-neutral-50 rounded-full transition-colors">
-                    <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                            d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <div class="p-6 overflow-y-auto flex-1">
-                <div class="space-y-3" id="equipmentList"></div>
-            </div>
-            <div class="border-t border-neutral-100 p-6 bg-neutral-50">
-                <div class="flex justify-between items-center mb-4">
-                    <span class="text-xs font-bold uppercase tracking-widest text-neutral-500">Total</span>
-                    <span id="modalTotal" class="text-lg font-bold text-[#1B4965]">Rp 0</span>
-                </div>
-                <button id="confirmEquipment"
-                    class="w-full bg-[#1B4965] text-white font-bold py-3.5 rounded-full transition-all hover:bg-[#153a51] uppercase tracking-widest text-xs">
-                    Simpan Pilihan
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- Member Modal -->
-    <div id="memberModal"
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div id="memberModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-hidden flex flex-col">
-            <div class="p-6 border-b border-neutral-100 flex items-center justify-between bg-white">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                 <div>
-                    <h2 class="text-sm font-bold text-neutral-900 uppercase tracking-wide">Data Anggota</h2>
-                    <p class="text-[10px] text-neutral-500 mt-1">Lengkapi semua detail pendaki</p>
+                    <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wide">Data Anggota</h2>
+                    <p class="text-[10px] text-gray-500 mt-1">Lengkapi semua detail pendaki</p>
                 </div>
-                <button id="closeMemberModal" class="p-2 hover:bg-neutral-50 rounded-full transition-colors">
-                    <svg class="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5"
-                            d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                <button id="closeMemberModal" class="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto flex-1 bg-neutral-50">
+            <div class="p-6 overflow-y-auto flex-1 bg-gray-50">
                 <div id="memberList" class="space-y-4"></div>
             </div>
-            <div class="border-t border-neutral-100 p-6 bg-white">
+            <div class="border-t border-gray-100 p-6 bg-white">
                 <div class="flex justify-between items-center mb-4">
-                    <span class="text-xs font-bold uppercase tracking-widest text-neutral-500">
-                        Terisi: <span id="completedMembers" class="text-[#1B4965]">0</span>/<span
-                            id="totalMembers">0</span>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gray-500">
+                        Terisi: <span id="completedMembers" class="text-[#1B4965]">0</span>/<span id="totalMembers">0</span>
                     </span>
                 </div>
-                <button id="confirmMembers"
-                    class="w-full bg-[#1B4965] text-white font-bold py-3.5 rounded-full transition-all hover:bg-[#153a51] uppercase tracking-widest text-xs">
-                    Simpan Data
-                </button>
+                <button id="confirmMembers" class="w-full bg-[#1B4965] text-white font-bold py-3.5 rounded-xl transition-all hover:bg-[#153a51] text-sm">Simpan Data</button>
             </div>
         </div>
     </div>
-@endsection
-@push('scripts')
+
+    @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // GSAP Animations
-            gsap.to(".animate-enter", {
-                y: 0,
-                opacity: 1,
-                duration: 0.8,
-                stagger: 0.1,
-                ease: "power2.out"
-            });
+            if(typeof gsap !== 'undefined') {
+                gsap.to(".animate-enter", { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power2.out" });
+            }
 
-            // Element References
-            const root = document.getElementById('bookingPageRoot');
-            const mountainId = (root && root.dataset && root.dataset.mountainId) ? root.dataset.mountainId : '1';
             const departureDate = document.getElementById('departureDate');
             const returnDate = document.getElementById('returnDate');
             const climberCount = document.getElementById('climberCount');
             const formContainer = document.getElementById('formContainer');
             const memberDataBtn = document.getElementById('memberDataBtn');
-            const equipmentBtn = document.getElementById('equipmentBtn');
-            const equipmentModal = document.getElementById('equipmentModal');
             const memberModal = document.getElementById('memberModal');
-            const closeModal = document.getElementById('closeModal');
             const closeMemberModal = document.getElementById('closeMemberModal');
-            const confirmEquipment = document.getElementById('confirmEquipment');
             const confirmMembers = document.getElementById('confirmMembers');
             const submitBtn = document.getElementById('submitBtn');
+            const termsCheckbox = document.getElementById('terms');
 
             // Hidden form elements
             const bookingForm = document.getElementById('bookingForm');
@@ -387,43 +232,21 @@
             const formReturnDate = document.getElementById('formReturnDate');
             const formTeamSize = document.getElementById('formTeamSize');
             const formMembers = document.getElementById('formMembers');
-            const formMountainId = document.getElementById('formMountainId');
-
+            
             // Leader Hidden Inputs
             const formLeaderName = document.getElementById('formLeaderName');
             const formLeaderPhone = document.getElementById('formLeaderPhone');
             const formLeaderNik = document.getElementById('formLeaderNik');
             const formLeaderEmergency = document.getElementById('formLeaderEmergency');
 
-            // Price elements baru
+            // Price elements
             const ticketDetailDisplay = document.getElementById('ticketDetailDisplay');
             const ticketFeeDisplay = document.getElementById('ticketFeeDisplay');
-            const equipmentFee = document.getElementById('equipmentFee');
-            const equipmentRow = document.getElementById('equipmentRow');
             const totalPrice = document.getElementById('totalPrice');
 
             const baseTicketPrice = {{ $pricing['ticket_price'] ?? 25000 }};
-
-            // Equipment data
-            const equipmentData = [
-                { name: 'Tenda 2-3 Orang', price: 75000, id: 'tent' },
-                { name: 'Kantong Tidur', price: 35000, id: 'sleeping_bag' },
-                { name: 'Carrier 60L', price: 50000, id: 'carrier' },
-                { name: 'Matras Tidur', price: 25000, id: 'matras' },
-                { name: 'Headlamp + Baterai', price: 30000, id: 'headlamp' },
-                { name: 'Kompor + Gas', price: 45000, id: 'stove' },
-                { name: 'Alat Masak', price: 40000, id: 'nesting' },
-                { name: 'Jaket', price: 60000, id: 'jacket' },
-                { name: 'Sepatu Hiking', price: 80000, id: 'boots' },
-                { name: 'Trekking Pole', price: 35000, id: 'pole' }
-            ];
-
-            let selectedEquipment = {};
             let memberData = [];
-
-            let currentPrices = {
-                equipment: 0
-            };
+            let currentPrices = { tickets: 0 };
 
             function getDays() {
                 if (!departureDate.value || !returnDate.value) return 1;
@@ -433,7 +256,6 @@
                 return days > 0 ? days : 1;
             }
 
-            // Date change handlers
             function checkDatesAndShowForm() {
                 if (departureDate.value && returnDate.value) {
                     const departure = new Date(departureDate.value);
@@ -444,14 +266,13 @@
                         returnDate.value = '';
                         return;
                     }
-
                     formContainer.classList.remove('hidden');
-                    equipmentBtn.disabled = false;
-                    submitBtn.disabled = false;
+                    formContainer.classList.add('flex');
+                    updateSubmitBtnState();
                     updatePricing();
                 } else {
                     formContainer.classList.add('hidden');
-                    equipmentBtn.disabled = true;
+                    formContainer.classList.remove('flex');
                     submitBtn.disabled = true;
                     currentPrices.tickets = 0;
                     updatePricing();
@@ -460,10 +281,21 @@
 
             departureDate.addEventListener('change', checkDatesAndShowForm);
             returnDate.addEventListener('change', checkDatesAndShowForm);
+            termsCheckbox.addEventListener('change', updateSubmitBtnState);
 
-            // Climber count change
+            function updateSubmitBtnState() {
+                if(departureDate.value && returnDate.value && termsCheckbox.checked) {
+                    submitBtn.disabled = false;
+                } else {
+                    submitBtn.disabled = true;
+                }
+            }
+
             climberCount.addEventListener('change', function() {
-                const count = parseInt(this.value) || 1;
+                let count = parseInt(this.value) || 1;
+                if(count > 15) { count = 15; this.value = 15; }
+                if(count < 1) { count = 1; this.value = 1; }
+                
                 updateMemberDataButton(count);
                 initializeMemberData(count);
                 updatePricing();
@@ -487,7 +319,7 @@
                 }
             }
 
-            // Member Modal Functions
+            // MODAL LOGIC
             function openMemberModal() {
                 populateMemberList();
                 memberModal.classList.remove('hidden');
@@ -502,28 +334,22 @@
 
             function populateMemberList() {
                 const memberList = document.getElementById('memberList');
-                const totalMembers = document.getElementById('totalMembers');
+                document.getElementById('totalMembers').textContent = memberData.length;
                 memberList.innerHTML = '';
-                totalMembers.textContent = memberData.length;
                 memberData.forEach((member, index) => {
-                    memberList.appendChild(createMemberForm(member, index));
+                    const div = document.createElement('div');
+                    div.className = 'p-5 rounded-2xl border border-gray-200 bg-white shadow-sm';
+                    div.innerHTML = `
+                        <h4 class="font-bold mb-4 text-xs uppercase tracking-widest text-[#1B4965]">Anggota ${index + 1}</h4>
+                        <div class="space-y-3">
+                            <input type="text" placeholder="Nama Lengkap" value="${member.name}" onchange="updateMemberData(${index}, 'name', this.value)" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:border-[#1B4965] outline-none">
+                            <input type="number" placeholder="NIK (KTP)" value="${member.nik || ''}" onchange="updateMemberData(${index}, 'nik', this.value)" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:border-[#1B4965] outline-none">
+                            <input type="email" placeholder="Email" value="${member.email}" onchange="updateMemberData(${index}, 'email', this.value)" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:border-[#1B4965] outline-none">
+                            <input type="tel" placeholder="Telepon" value="${member.phone}" onchange="updateMemberData(${index}, 'phone', this.value)" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:border-[#1B4965] outline-none">
+                        </div>`;
+                    memberList.appendChild(div);
                 });
                 updateMemberProgress();
-            }
-
-            function createMemberForm(member, index) {
-                const div = document.createElement('div');
-                div.className = 'p-5 rounded-2xl border border-neutral-200 bg-white shadow-sm';
-                div.innerHTML = `
-                    <h4 class="font-bold mb-4 text-[10px] uppercase tracking-widest text-[#1B4965]">Anggota ${index + 1}</h4>
-                    <div class="space-y-3">
-                        <input type="text" placeholder="Nama Lengkap" value="${member.name}" onchange="updateMemberData(${index}, 'name', this.value)" class="w-full px-4 py-3 bg-neutral-50 border-0 rounded-xl text-sm focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                        <input type="number" placeholder="NIK (KTP)" value="${member.nik || ''}" onchange="updateMemberData(${index}, 'nik', this.value)" class="w-full px-4 py-3 bg-neutral-50 border-0 rounded-xl text-sm focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                        <input type="email" placeholder="Email" value="${member.email}" onchange="updateMemberData(${index}, 'email', this.value)" class="w-full px-4 py-3 bg-neutral-50 border-0 rounded-xl text-sm focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                        <input type="tel" placeholder="Telepon" value="${member.phone}" onchange="updateMemberData(${index}, 'phone', this.value)" class="w-full px-4 py-3 bg-neutral-50 border-0 rounded-xl text-sm focus:ring-2 focus:ring-[#1B4965]/20 focus:bg-white transition-all outline-none">
-                    </div>
-                `;
-                return div;
             }
 
             window.updateMemberData = function(index, field, value) {
@@ -532,149 +358,33 @@
             }
 
             function updateMemberProgress() {
-                const completedMembers = memberData.filter(member =>
-                    member.name.trim() !== '' && member.email.trim() !== '' &&
-                    member.phone.trim() !== '' && member.nik.trim() !== ''
-                ).length;
-
+                const completedMembers = memberData.filter(m => m.name.trim() !== '' && m.email.trim() !== '' && m.phone.trim() !== '' && m.nik.trim() !== '').length;
                 document.getElementById('completedMembers').textContent = completedMembers;
                 const memberBtnText = document.getElementById('memberBtnText');
-
+                
                 if (completedMembers === memberData.length && memberData.length > 0) {
                     memberBtnText.textContent = `Data Anggota Lengkap ✓`;
-                    memberBtnText.classList.add('text-green-600');
+                    memberDataBtn.classList.replace('border-gray-200', 'border-green-500');
                 } else {
                     memberBtnText.textContent = `Data Anggota (${memberData.length} orang)`;
-                    memberBtnText.classList.remove('text-green-600');
+                    memberDataBtn.classList.replace('border-green-500', 'border-gray-200');
                 }
             }
-
-            // Equipment modal functions
-            equipmentBtn.addEventListener('click', function() {
-                if (!equipmentBtn.disabled) showEquipmentModal();
-            });
-
-            closeModal.addEventListener('click', () => {
-                equipmentModal.classList.add('hidden');
-                equipmentModal.classList.remove('flex');
-            });
 
             closeMemberModal.addEventListener('click', closeMemberModalFunc);
             confirmMembers.addEventListener('click', closeMemberModalFunc);
             window.openMemberModal = openMemberModal;
-
-            function showEquipmentModal() {
-                const equipmentList = document.getElementById('equipmentList');
-                equipmentList.innerHTML = '';
-                equipmentData.forEach(item => {
-                    const quantity = selectedEquipment[item.id] || 0;
-                    const itemDiv = document.createElement('div');
-                    itemDiv.className = 'border border-neutral-200 rounded-2xl p-4 bg-white hover:border-[#1B4965]/50 transition-all';
-                    itemDiv.innerHTML = `
-                        <div class="flex justify-between items-start mb-3">
-                            <div>
-                                <p class="font-bold text-sm text-neutral-900">${item.name}</p>
-                                <p class="text-[10px] text-neutral-500 mt-0.5">Rp ${item.price.toLocaleString('id-ID')}/hari</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Jumlah</span>
-                            <div class="flex items-center gap-3">
-                                <button class="decrease-btn w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-bold transition-colors flex items-center justify-center text-lg leading-none" data-id="${item.id}">−</button>
-                                <span class="quantity w-8 text-center font-bold text-sm text-neutral-900" data-id="${item.id}">${quantity}</span>
-                                <button class="increase-btn w-8 h-8 rounded-lg bg-[#1B4965] text-white font-bold transition-colors flex items-center justify-center text-lg leading-none shadow-md shadow-[#1B4965]/20" data-id="${item.id}">+</button>
-                            </div>
-                        </div>
-                    `;
-                    equipmentList.appendChild(itemDiv);
-                });
-
-                document.querySelectorAll('.decrease-btn').forEach(btn => {
-                    btn.addEventListener('click', function() {
-                        const id = this.getAttribute('data-id');
-                        if (selectedEquipment[id] && selectedEquipment[id] > 0) {
-                            selectedEquipment[id]--;
-                            if (selectedEquipment[id] === 0) delete selectedEquipment[id];
-                            updateModalQuantity(id);
-                            updateModalTotal();
-                        }
-                    });
-                });
-
-                document.querySelectorAll('.increase-btn').forEach(btn => {
-                    btn.addEventListener('click', function() {
-                        const id = this.getAttribute('data-id');
-                        selectedEquipment[id] = (selectedEquipment[id] || 0) + 1;
-                        updateModalQuantity(id);
-                        updateModalTotal();
-                    });
-                });
-
-                updateModalTotal();
-                equipmentModal.classList.remove('hidden');
-                equipmentModal.classList.add('flex');
-            }
-
-            function updateModalQuantity(id) {
-                const quantitySpan = document.querySelector(`.quantity[data-id="${id}"]`);
-                if (quantitySpan) quantitySpan.textContent = selectedEquipment[id] || 0;
-            }
-
-            function updateModalTotal() {
-                let total = 0;
-                Object.keys(selectedEquipment).forEach(id => {
-                    const item = equipmentData.find(e => e.id === id);
-                    if (item) total += item.price * selectedEquipment[id];
-                });
-                document.getElementById('modalTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
-            }
-
-            confirmEquipment.addEventListener('click', function() {
-                currentPrices.equipment = 0;
-                Object.keys(selectedEquipment).forEach(id => {
-                    const item = equipmentData.find(e => e.id === id);
-                    if (item) currentPrices.equipment += item.price * selectedEquipment[id];
-                });
-
-                updatePricing();
-                equipmentModal.classList.add('hidden');
-                equipmentModal.classList.remove('flex');
-
-                const itemCount = Object.values(selectedEquipment).reduce((sum, qty) => sum + qty, 0);
-                const btnText = equipmentBtn.querySelector('.text-left p:first-child');
-                btnText.textContent = itemCount > 0 ? `Peralatan Terpilih (${itemCount} item)` : 'Sewa Peralatan';
-
-                if (itemCount > 0) btnText.classList.add('text-[#1B4965]');
-                else btnText.classList.remove('text-[#1B4965]');
-            });
 
             function updatePricing() {
                 const climbers = parseInt(climberCount.value) || 1;
                 const days = getDays();
 
                 currentPrices.tickets = baseTicketPrice * climbers * days;
-
-                if(ticketDetailDisplay) ticketDetailDisplay.textContent = `${climbers} Org x ${days} Hari`;
-
+                if(ticketDetailDisplay) ticketDetailDisplay.textContent = `Tiket ${climbers} Org × ${days} Hari`;
                 if(ticketFeeDisplay) ticketFeeDisplay.textContent = `Rp ${currentPrices.tickets.toLocaleString('id-ID')}`;
 
-                if(currentPrices.equipment > 0) {
-                    if(equipmentRow) {
-                        equipmentRow.classList.remove('hidden');
-                        equipmentRow.classList.add('flex');
-                    }
-                    if(equipmentFee) equipmentFee.textContent = `Rp ${currentPrices.equipment.toLocaleString('id-ID')}`;
-                } else {
-                    if(equipmentRow) {
-                        equipmentRow.classList.add('hidden');
-                        equipmentRow.classList.remove('flex');
-                    }
-                }
-
-                const total = currentPrices.tickets + currentPrices.equipment;
-                if(totalPrice) totalPrice.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+                if(totalPrice) totalPrice.textContent = `Rp ${currentPrices.tickets.toLocaleString('id-ID')}`;
             }
-
             updatePricing();
 
             submitBtn.addEventListener('click', function() {
@@ -682,8 +392,8 @@
                     const leaderName = document.getElementById('leaderName').value.trim();
                     const leaderEmail = document.getElementById('leaderEmail').value.trim();
                     const leaderPhone = document.getElementById('leaderPhone').value.trim();
-                    const leaderNik = document.getElementById('leaderNik') ? document.getElementById('leaderNik').value.trim() : '';
-                    const leaderEmergency = document.getElementById('leaderEmergency') ? document.getElementById('leaderEmergency').value.trim() : '';
+                    const leaderNik = document.getElementById('leaderNik').value.trim();
+                    const leaderEmergency = document.getElementById('leaderEmergency').value.trim();
 
                     if (!leaderName || !leaderEmail || !leaderPhone || !leaderNik || !leaderEmergency) {
                         alert('Mohon lengkapi semua detail ketua rombongan (Termasuk NIK dan Kontak Darurat)');
@@ -702,21 +412,17 @@
                     formReturnDate.value = returnDate.value;
                     formTeamSize.value = parseInt(climberCount.value) || 1;
                     formMembers.value = JSON.stringify(memberData);
-                    formMountainId.value = mountainId;
-
-                    if(formLeaderName) formLeaderName.value = leaderName;
-                    if(formLeaderPhone) formLeaderPhone.value = leaderPhone;
-                    if(formLeaderNik) formLeaderNik.value = leaderNik;
-                    if(formLeaderEmergency) formLeaderEmergency.value = leaderEmergency;
+                    
+                    formLeaderName.value = leaderName;
+                    formLeaderPhone.value = leaderPhone;
+                    formLeaderNik.value = leaderNik;
+                    formLeaderEmergency.value = leaderEmergency;
 
                     bookingForm.submit();
                 }
             });
         });
     </script>
-    <style>
-        .animate-enter {
-            transform: translateY(20px);
-        }
-    </style>
-@endpush
+    <style> .animate-enter { transform: translateY(20px); } </style>
+    @endpush
+@endsection
