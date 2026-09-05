@@ -258,18 +258,19 @@ class BookingController extends Controller
         return response($qr)->header('Content-Type', 'image/svg+xml');
     }
 
-    public function scanData($id)
+    public function scanData($qr_code)
     {
         $mountainId = Auth::user()->mountain_id;
+        
         $booking = DB::table('mountain_bookings as b')
             ->join('users as u', 'b.user_id', '=', 'u.id')
             ->select('b.*', 'u.name as leader_name', 'u.phone as leader_phone', 'u.nik as leader_nik')
-            ->where('b.id', $id)
+            ->where('b.qr_code', $qr_code) 
             ->where('b.mountain_id', $mountainId)
             ->first();
 
         if (!$booking) {
-            return response()->json(['success' => false, 'message' => 'Tiket tidak ditemukan / bukan untuk gunung ini.']);
+            return response()->json(['success' => false, 'message' => 'Tiket tidak valid / bukan untuk lokasi wisata ini.']);
         }
 
         if ($booking->status === 'active') {
@@ -278,7 +279,7 @@ class BookingController extends Controller
                 $formattedDate = \Carbon\Carbon::parse($booking->hike_date)->format('d F Y');
                 return response()->json([
                     'success' => false,
-                    'message' => "Check-in ditolak! Jadwal pendakian ini adalah untuk tanggal $formattedDate, bukan hari ini."
+                    'message' => "Check-in ditolak! Tiket ini untuk tanggal $formattedDate, bukan hari ini."
                 ]);
             }
 
@@ -299,7 +300,7 @@ class BookingController extends Controller
 
             $linkedDevices = DB::table('mountain_hiker_status as hs')
                 ->join('mountain_devices as d', 'hs.device_id', '=', 'd.id')
-                ->where('hs.booking_id', $id)->where('hs.status', 'active')
+                ->where('hs.booking_id', $booking->id)->where('hs.status', 'active')
                 ->select('hs.hiker_name', 'd.id as device_id')
                 ->get();
 

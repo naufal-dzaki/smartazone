@@ -396,9 +396,9 @@
                 }
 
                 if(res.mode === 'checkin') {
-                    openCheckinModal(decodedText, res.members, res.devices);
+                    openCheckinModal(res.booking.id, res.members, res.devices); 
                 } else if(res.mode === 'checkout') {
-                    openCheckoutModal(decodedText, res.duration_minutes, res.linked_devices);
+                    openCheckoutModal(res.booking.id, res.duration_minutes, res.linked_devices);
                 }
             })
             .fail(function() {

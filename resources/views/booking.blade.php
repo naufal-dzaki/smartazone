@@ -54,12 +54,6 @@
                         </div>
 
                         <div class="grid gap-5 sm:grid-cols-2">
-                            <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700 sm:col-span-2">
-                                Tujuan
-                                <select disabled class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-normal text-gray-500 outline-none appearance-none cursor-not-allowed">
-                                    <option>Gunung Arjuno Welirang (3.339 MDPL)</option>
-                                </select>
-                            </label>
                             <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
                                 Tanggal keberangkatan
                                 <input type="date" id="departureDate" required class="rounded-xl border border-gray-200 bg-white px-4 py-3 font-normal outline-none transition focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
