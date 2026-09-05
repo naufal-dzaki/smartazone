@@ -1,174 +1,227 @@
 @extends('main-layout')
 
 @section('content')
-    <div class="bg-white min-h-screen font-sans text-neutral-900 pb-32">
+    <div class="bg-gray-50 min-h-screen font-sans text-gray-900 pb-32">
         
-        <!-- Header Section - Solid Brand Color -->
-        <div class="bg-[#1B4965] px-6 pt-16 pb-12 rounded-b-[2.5rem] shadow-xl shadow-[#1B4965]/10 relative overflow-hidden">
-            <!-- Background Pattern -->
-            <div class="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
+        <!-- WRAPPER UTAMA (Memastikan Header & Card sejajar dan berada persis di tengah) -->
+        <div class="w-full max-w-5xl mx-auto px-5 sm:px-8">
             
-            <div class="relative z-10 flex flex-col items-center text-center">
-                <div class="w-14 h-14 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/20 mb-6 shadow-lg shadow-[#1B4965]/20">
-                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                </div>
-                <h1 class="text-2xl font-bold text-white tracking-tight mb-2">Welcome Back</h1>
-                <p class="text-sm text-white/70 font-medium">Start your adventure with SmartAzone</p>
-            </div>
-        </div>
-
-        <!-- Content Section -->
-        <div class="px-6 mt-8">
-            <!-- Tabs -->
-            <div class="flex items-center gap-8 border-b border-neutral-100 mb-8 relative">
-                <button onclick="switchTab('login')" id="loginTab" class="pb-4 text-sm font-bold uppercase tracking-widest text-[#1B4965] relative transition-colors w-1/2 text-center">
-                    Login
-                    <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#1B4965] rounded-t-full transition-all duration-300" id="loginIndicator"></span>
-                </button>
-                <button onclick="switchTab('signup')" id="signupTab" class="pb-4 text-sm font-bold uppercase tracking-widest text-neutral-400 hover:text-neutral-600 relative transition-colors w-1/2 text-center">
-                    Register
-                    <span class="absolute bottom-0 left-0 w-full h-0.5 bg-[#1B4965] rounded-t-full scale-x-0 transition-all duration-300" id="signupIndicator"></span>
-                </button>
+            <!-- Header (Link Kembali) -->
+            <div class="flex items-center justify-between mb-6 opacity-0 animate-enter">
+                <a href="/" class="flex items-center gap-2 text-sm font-bold text-gray-500 transition hover:text-[#1B4965]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg> 
+                    Kembali ke beranda
+                </a>
             </div>
 
-            <!-- Login Form -->
-            <form id="loginForm" method="POST" action="{{ route('auth.login') }}" class="space-y-6 animate-fade-in">
-                @csrf
-                <div class="space-y-5">
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 group-focus-within:text-[#1B4965] transition-colors">Email Address</label>
-                        <input type="email" name="email" placeholder="name@example.com" class="w-full px-0 py-3 bg-transparent border-b border-neutral-200 text-neutral-900 font-medium placeholder:text-neutral-300 focus:border-[#1B4965] focus:ring-0 transition-all outline-none">
+            <!-- MAIN AUTH CARD -->
+            <div class="w-full overflow-hidden rounded-[2rem] border border-gray-100 bg-white shadow-2xl shadow-gray-900/5 lg:grid lg:grid-cols-[.85fr_1.15fr] opacity-0 animate-enter" style="animation-delay: 0.1s">
+                
+                <!-- LEFT COLUMN (Hero Image) -->
+                <section class="relative hidden overflow-hidden bg-[#1B4965] p-10 text-white lg:flex lg:flex-col lg:justify-between">
+                    <!-- Background Image Overlay -->
+                    <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image: url('{{ asset('assets/img/backgrounds/bukit-premium.webp') }}')"></div>
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#1B4965]/50 to-[#1B4965]/90"></div>
+                    
+                    <div class="relative z-10">
+                        <p class="text-sm font-bold uppercase tracking-[.2em] text-white/60">Portal Pendaki</p>
+                        <h1 class="mt-6 font-serif text-5xl font-bold leading-tight">Satu akun untuk setiap perjalanan.</h1>
+                        <p class="mt-6 max-w-sm leading-relaxed text-white/80">Kelola booking, simpan data pendaki, dan dapatkan informasi pendakian SmartAzone dengan lebih mudah.</p>
                     </div>
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 group-focus-within:text-[#1B4965] transition-colors">Password</label>
-                        <input type="password" name="password" placeholder="••••••••" class="w-full px-0 py-3 bg-transparent border-b border-neutral-200 text-neutral-900 font-medium placeholder:text-neutral-300 focus:border-[#1B4965] focus:ring-0 transition-all outline-none">
+                    
+                    <div class="relative z-10 flex items-center gap-3 text-sm font-medium text-white/80">
+                        <svg class="w-6 h-6 text-[#FFD166]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+                        Data akun aman dan tersinkronisasi
                     </div>
-                </div>
+                </section>
 
-                <div class="flex items-center justify-between">
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" class="w-4 h-4 rounded border-neutral-300 text-[#1B4965] focus:ring-[#1B4965]/20">
-                        <span class="text-xs font-medium text-neutral-500">Remember me</span>
-                    </label>
-                    <a href="#" class="text-xs font-bold text-[#1B4965] hover:text-[#153a51]">Forgot Password?</a>
-                </div>
-
-                <button type="submit" class="w-full bg-[#1B4965] text-white font-bold py-4 rounded-full hover:bg-[#153a51] transition-all hover:shadow-lg hover:shadow-[#1B4965]/20 flex items-center justify-center gap-2 group">
-                    <span class="text-xs uppercase tracking-widest">Sign In</span>
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </button>
-            </form>
-
-            <!-- Signup Form -->
-            <form id="signupForm" method="POST" action="{{ route('auth.register') }}" class="space-y-6 hidden animate-fade-in">
-                @csrf
-                <div class="space-y-5">
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 group-focus-within:text-[#1B4965] transition-colors">Full Name</label>
-                        <input type="text" name="name" placeholder="John Doe" class="w-full px-0 py-3 bg-transparent border-b border-neutral-200 text-neutral-900 font-medium placeholder:text-neutral-300 focus:border-[#1B4965] focus:ring-0 transition-all outline-none">
+                <!-- RIGHT COLUMN (Forms) -->
+                <section class="p-6 sm:p-12 relative bg-white">
+                    
+                    <div class="mb-8">
+                        <p class="text-xs font-bold uppercase tracking-[.18em] text-[#1B4965]" id="formEyebrow">Selamat datang</p>
+                        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-gray-900" id="formTitle">Masuk ke akun</h2>
+                        <p class="mt-3 text-sm text-gray-500" id="formSubtitle">Lanjutkan perjalanan pendakianmu bersama kami.</p>
                     </div>
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 group-focus-within:text-[#1B4965] transition-colors">Email Address</label>
-                        <input type="email" name="email" placeholder="name@example.com" class="w-full px-0 py-3 bg-transparent border-b border-neutral-200 text-neutral-900 font-medium placeholder:text-neutral-300 focus:border-[#1B4965] focus:ring-0 transition-all outline-none">
-                    </div>
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 group-focus-within:text-[#1B4965] transition-colors">Phone Number</label>
-                        <input type="tel" name="phone" placeholder="08xxxxxxxxxx" class="w-full px-0 py-3 bg-transparent border-b border-neutral-200 text-neutral-900 font-medium placeholder:text-neutral-300 focus:border-[#1B4965] focus:ring-0 transition-all outline-none">
-                    </div>
-                    <div class="group">
-                        <label class="block text-[10px] font-bold text-neutral-400 uppercase tracking-widest mb-1.5 group-focus-within:text-[#1B4965] transition-colors">Password</label>
-                        <input type="password" name="password" placeholder="••••••••" class="w-full px-0 py-3 bg-transparent border-b border-neutral-200 text-neutral-900 font-medium placeholder:text-neutral-300 focus:border-[#1B4965] focus:ring-0 transition-all outline-none">
-                    </div>
-                    <input type="hidden" name="user_type" value="pendaki" />
-                </div>
 
-                <button type="submit" class="w-full bg-[#1B4965] text-white font-bold py-4 rounded-full hover:bg-[#153a51] transition-all hover:shadow-lg hover:shadow-[#1B4965]/20 flex items-center justify-center gap-2 group">
-                    <span class="text-xs uppercase tracking-widest">Create Account</span>
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </button>
-            </form>
+                    <!-- Global Errors -->
+                    @if ($errors->any())
+                        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600 flex items-start gap-2">
+                            <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            <ul class="list-disc list-inside">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-            <!-- Social Divider -->
-            <div class="relative py-8">
-                <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-neutral-100"></div>
-                </div>
-                <div class="relative flex justify-center">
-                    <span class="px-4 text-[10px] font-bold text-neutral-400 bg-white uppercase tracking-widest">Or continue with</span>
-                </div>
-            </div>
+                    <!-- TABS SWITCHER -->
+                    <div class="mb-8 grid grid-cols-2 rounded-xl bg-gray-100 p-1.5 relative">
+                        <button type="button" onclick="switchTab('login')" id="tabLoginBtn" class="relative z-10 rounded-lg px-4 py-3 text-sm font-bold transition-all text-[#1B4965]">
+                            Login
+                        </button>
+                        <button type="button" onclick="switchTab('register')" id="tabRegisterBtn" class="relative z-10 rounded-lg px-4 py-3 text-sm font-bold transition-all text-gray-500 hover:text-gray-900">
+                            Register
+                        </button>
+                        <div id="tabBg" class="absolute top-1.5 left-1.5 bottom-1.5 w-[calc(50%-6px)] bg-white rounded-lg shadow-sm transition-transform duration-300 ease-out"></div>
+                    </div>
 
-            <!-- Social Buttons -->
-            <div class="grid grid-cols-2 gap-4">
-                <button class="flex items-center justify-center gap-3 py-3.5 border border-neutral-200 rounded-xl hover:border-[#1B4965] hover:bg-[#1B4965]/5 transition-all group">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                    </svg>
-                    <span class="text-xs font-bold text-neutral-600 group-hover:text-[#1B4965]">Google</span>
-                </button>
-                <button class="flex items-center justify-center gap-3 py-3.5 border border-neutral-200 rounded-xl hover:border-[#1B4965] hover:bg-[#1B4965]/5 transition-all group">
-                    <svg class="w-5 h-5 text-neutral-900" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.285 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                    </svg>
-                    <span class="text-xs font-bold text-neutral-600 group-hover:text-[#1B4965]">GitHub</span>
-                </button>
+                    <!-- LOGIN FORM -->
+                    <form id="loginForm" method="POST" action="{{ route('auth.login') }}" class="flex flex-col gap-5">
+                        @csrf
+                        <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                            Email
+                            <input required type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com" 
+                                class="rounded-xl border border-gray-200 bg-white px-4 py-3.5 font-normal outline-none transition placeholder:text-gray-400 focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                        </label>
+                        <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                            Password
+                            <div class="relative">
+                                <input required type="password" name="password" id="loginPassword" placeholder="••••••••" minlength="6" 
+                                    class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-12 font-normal outline-none transition placeholder:text-gray-400 focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none">
+                                    <svg class="w-5 h-5 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    <svg class="w-5 h-5 eye-off-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+                                </button>
+                            </div>
+                        </label>
+                        <div class="flex justify-between items-center mt-1">
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <input type="checkbox" name="remember" class="w-4 h-4 rounded border-gray-300 text-[#1B4965] focus:ring-[#1B4965]/20 transition-colors">
+                                <span class="text-sm font-medium text-gray-500 group-hover:text-gray-700">Ingat saya</span>
+                            </label>
+                            <a href="#" class="text-sm font-bold text-[#1B4965] hover:text-[#153a51]">Lupa password?</a>
+                        </div>
+                        
+                        <button type="submit" class="mt-4 rounded-xl bg-[#1B4965] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-[#1B4965]/20 transition-all hover:-translate-y-0.5 hover:bg-[#153a51]">
+                            Masuk Sekarang
+                        </button>
+                        
+                        <p class="mt-4 text-center text-sm text-gray-500">
+                            Belum punya akun? <button type="button" onclick="switchTab('register')" class="font-bold text-[#1B4965] hover:underline">Daftar di sini</button>
+                        </p>
+                    </form>
+
+                    <!-- REGISTER FORM -->
+                    <form id="registerForm" method="POST" action="{{ route('auth.register') }}" class="hidden flex-col gap-5">
+                        @csrf
+                        <input type="hidden" name="user_type" value="pendaki" />
+                        
+                        <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                            Nama lengkap
+                            <input required type="text" name="name" value="{{ old('name') }}" placeholder="Sesuai identitas KTP" 
+                                class="rounded-xl border border-gray-200 bg-white px-4 py-3.5 font-normal outline-none transition placeholder:text-gray-400 focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                        </label>
+                        <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                            Email
+                            <input required type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com" 
+                                class="rounded-xl border border-gray-200 bg-white px-4 py-3.5 font-normal outline-none transition placeholder:text-gray-400 focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                        </label>
+                        <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                            Nomor telepon
+                            <input required type="tel" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx" 
+                                class="rounded-xl border border-gray-200 bg-white px-4 py-3.5 font-normal outline-none transition placeholder:text-gray-400 focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                        </label>
+                        <label class="flex flex-col gap-2 text-sm font-semibold text-gray-700">
+                            Password
+                            <div class="relative">
+                                <input required type="password" name="password" id="registerPassword" placeholder="Minimal 6 karakter" minlength="6" 
+                                    class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3.5 pr-12 font-normal outline-none transition placeholder:text-gray-400 focus:border-[#1B4965] focus:ring-2 focus:ring-[#1B4965]/20" />
+                                <button type="button" onclick="togglePassword('registerPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none">
+                                    <svg class="w-5 h-5 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                    <svg class="w-5 h-5 eye-off-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+                                </button>
+                            </div>
+                        </label>
+
+                        <button type="submit" class="mt-4 rounded-xl bg-[#1B4965] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-[#1B4965]/20 transition-all hover:-translate-y-0.5 hover:bg-[#153a51]">
+                            Buat Akun Baru
+                        </button>
+                        
+                        <p class="mt-4 text-center text-sm text-gray-500">
+                            Sudah punya akun? <button type="button" onclick="switchTab('login')" class="font-bold text-[#1B4965] hover:underline">Masuk di sini</button>
+                        </p>
+                    </form>
+
+                </section>
             </div>
         </div>
     </div>
 
-    <style>
-        @keyframes fade-in {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fade-in 0.4s ease-out forwards;
-        }
-    </style>
-
-    <script>
-        function switchTab(tabName) {
-            const loginTab = document.getElementById('loginTab');
-            const signupTab = document.getElementById('signupTab');
-            const loginIndicator = document.getElementById('loginIndicator');
-            const signupIndicator = document.getElementById('signupIndicator');
-            const loginForm = document.getElementById('loginForm');
-            const signupForm = document.getElementById('signupForm');
-
-            if (tabName === 'login') {
-                // Style Tabs
-                loginTab.classList.replace('text-neutral-400', 'text-[#1B4965]');
-                signupTab.classList.replace('text-[#1B4965]', 'text-neutral-400');
+    @push('scripts')
+        <script>
+            function switchTab(tabName) {
+                const loginForm = document.getElementById('loginForm');
+                const registerForm = document.getElementById('registerForm');
+                const btnLogin = document.getElementById('tabLoginBtn');
+                const btnRegister = document.getElementById('tabRegisterBtn');
+                const tabBg = document.getElementById('tabBg');
                 
-                // Animate Indicators
-                loginIndicator.classList.remove('scale-x-0');
-                signupIndicator.classList.add('scale-x-0');
+                const title = document.getElementById('formTitle');
+                const subtitle = document.getElementById('formSubtitle');
+                const eyebrow = document.getElementById('formEyebrow');
 
-                // Switch Forms
-                loginForm.classList.remove('hidden');
-                signupForm.classList.add('hidden');
-            } else {
-                // Style Tabs
-                signupTab.classList.replace('text-neutral-400', 'text-[#1B4965]');
-                loginTab.classList.replace('text-[#1B4965]', 'text-neutral-400');
-
-                // Animate Indicators
-                signupIndicator.classList.remove('scale-x-0');
-                loginIndicator.classList.add('scale-x-0');
-
-                // Switch Forms
-                signupForm.classList.remove('hidden');
-                loginForm.classList.add('hidden');
+                if (tabName === 'login') {
+                    eyebrow.textContent = "Selamat datang";
+                    title.textContent = "Masuk ke akun";
+                    subtitle.textContent = "Lanjutkan perjalanan pendakianmu bersama kami.";
+                    
+                    loginForm.classList.remove('hidden');
+                    loginForm.classList.add('flex');
+                    registerForm.classList.add('hidden');
+                    registerForm.classList.remove('flex');
+                    
+                    tabBg.style.transform = 'translateX(0)';
+                    
+                    btnLogin.classList.replace('text-gray-500', 'text-[#1B4965]');
+                    btnRegister.classList.replace('text-[#1B4965]', 'text-gray-500');
+                } else {
+                    eyebrow.textContent = "Bergabung sekarang";
+                    title.textContent = "Buat akun baru";
+                    subtitle.textContent = "Daftar untuk mulai melakukan booking pendakian.";
+                    
+                    registerForm.classList.remove('hidden');
+                    registerForm.classList.add('flex');
+                    loginForm.classList.add('hidden');
+                    loginForm.classList.remove('flex');
+                    
+                    tabBg.style.transform = 'translateX(100%)';
+                    
+                    btnRegister.classList.replace('text-gray-500', 'text-[#1B4965]');
+                    btnLogin.classList.replace('text-[#1B4965]', 'text-gray-500');
+                }
             }
-        }
-    </script>
+
+            function togglePassword(inputId) {
+                const input = document.getElementById(inputId);
+                const btn = input.nextElementSibling;
+                const eyeIcon = btn.querySelector('.eye-icon');
+                const eyeOffIcon = btn.querySelector('.eye-off-icon');
+
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    eyeIcon.classList.add('hidden');
+                    eyeOffIcon.classList.remove('hidden');
+                } else {
+                    input.type = 'password';
+                    eyeIcon.classList.remove('hidden');
+                    eyeOffIcon.classList.add('hidden');
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                if(typeof gsap !== 'undefined') {
+                    gsap.to(".animate-enter", { y: 0, opacity: 1, duration: 0.8, stagger: 0.1, ease: "power2.out" });
+                }
+
+                @if(old('name') || old('phone') || $errors->has('name') || $errors->has('phone'))
+                    switchTab('register');
+                @endif
+            });
+        </script>
+        <style>
+            .animate-enter { transform: translateY(20px); }
+        </style>
+    @endpush
 @endsection
