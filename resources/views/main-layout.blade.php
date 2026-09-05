@@ -8,81 +8,89 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/rellax@1.12.1/rellax.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
     <style>
-        html.lenis { height: auto; }
-        .lenis.lenis-smooth { scroll-behavior: auto; }
-        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-        .lenis.lenis-stopped { overflow: hidden; }
+        html { scroll-behavior: smooth; }
+        body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     </style>
 </head>
 
-<body class="min-h-screen relative overflow-x-hidden bg-white pb-32">
-    <!-- Mobile Bottom Navigation - Functional Swiss Style -->
-    <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-t border-neutral-200 px-6 py-3 transition-all duration-300">
-        <div class="flex justify-between items-center max-w-sm mx-auto">
-            <!-- Home -->
-            <a href="/" class="flex flex-col items-center gap-1 group w-16 {{ request()->is('/') ? 'text-[#1B4965]' : 'text-neutral-400 hover:text-[#1B4965]' }}">
-                <div class="relative p-1 transition-transform duration-300 group-active:scale-95">
-                    <svg class="w-6 h-6 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
-                    @if(request()->is('/'))
-                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#1B4965] rounded-full"></span>
-                    @endif
-                </div>
-                <span class="text-[10px] font-medium tracking-wide {{ request()->is('/') ? 'font-semibold' : '' }}">Home</span>
-            </a>
+<body class="min-h-screen relative overflow-x-hidden bg-gray-50 text-gray-900 antialiased pb-20 md:pb-0">
+
+    <div class="fixed top-4 left-0 right-0 z-50 px-5 sm:px-8 max-w-7xl mx-auto">
+        <nav class="flex items-center justify-between rounded-2xl border border-white/40 bg-white/80 px-6 py-4 shadow-lg shadow-black/5 backdrop-blur-md">
+            <a href="/" class="font-bold tracking-tight text-[#1B4965] text-lg">SmartAzone</a>
             
-            <!-- Explore (Gunung) -->
-            <a href="/booking" class="flex flex-col items-center gap-1 group w-16 {{ request()->is('booking*') && !request()->is('booking-history*') ? 'text-[#1B4965]' : 'text-neutral-400 hover:text-[#1B4965]' }}">
-                <div class="relative p-1 transition-transform duration-300 group-active:scale-95">
-                    <svg class="w-6 h-6 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                    </svg>
-                    @if(request()->is('booking*') && !request()->is('booking-history*'))
-                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#1B4965] rounded-full"></span>
-                    @endif
-                </div>
-                <span class="text-[10px] font-medium tracking-wide {{ request()->is('booking*') && !request()->is('booking-history*') ? 'font-semibold' : '' }}">Explore</span>
-            </a>
+            <div class="hidden items-center gap-8 text-sm font-bold text-gray-700 md:flex">
+                @guest
+                    <a href="/#sop" class="hover:text-[#1B4965] transition-colors">Syarat & Ketentuan</a>
+                    <a href="{{ route('auth') }}" class="hover:text-[#1B4965] transition-colors">Buat Pesanan</a>
+                    <a href="{{ route('auth') }}" class="bg-[#1B4965] text-white px-5 py-2 rounded-full hover:bg-[#153a51] transition-colors">Masuk</a>
+                @endguest
 
-            <!-- Saved (Trip) -->
-            <a href="/booking-history" class="flex flex-col items-center gap-1 group w-16 {{ request()->is('booking-history*') ? 'text-[#1B4965]' : 'text-neutral-400 hover:text-[#1B4965]' }}">
-                <div class="relative p-1 transition-transform duration-300 group-active:scale-95">
-                    <svg class="w-6 h-6 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                    </svg>
-                    @if(request()->is('booking-history*'))
-                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#1B4965] rounded-full"></span>
-                    @endif
-                </div>
-                <span class="text-[10px] font-medium tracking-wide {{ request()->is('booking-history*') ? 'font-semibold' : '' }}">Saved</span>
-            </a>
+                @auth
+                    <a href="/booking" class="hover:text-[#1B4965] transition-colors {{ request()->is('booking*') && !request()->is('booking-history*') ? 'text-[#1B4965]' : '' }}">Pesan Tiket</a>
+                    <a href="/booking-history" class="hover:text-[#1B4965] transition-colors {{ request()->is('booking-history*') ? 'text-[#1B4965]' : '' }}">Riwayat Pesanan</a>
+                    <a href="/profile" class="hover:text-[#1B4965] transition-colors {{ request()->is('profile*') ? 'text-[#1B4965]' : '' }}">Profil Saya</a>
+                @endauth
+            </div>
+            
+            <button id="mobileMenuBtn" aria-label="Buka menu" class="text-[#1B4965] md:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
 
-            <!-- Profile -->
-            <a href="/profile" class="flex flex-col items-center gap-1 group w-16 {{ request()->is('profile*') ? 'text-[#1B4965]' : 'text-neutral-400 hover:text-[#1B4965]' }}">
-                <div class="relative p-1 transition-transform duration-300 group-active:scale-95">
-                    <svg class="w-6 h-6 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                    </svg>
-                    @if(request()->is('profile*'))
-                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-1 h-1 bg-[#1B4965] rounded-full"></span>
-                    @endif
-                </div>
-                <span class="text-[10px] font-medium tracking-wide {{ request()->is('profile*') ? 'font-semibold' : '' }}">Profile</span>
-            </a>
-        </div>
-    </nav>
+            <div id="mobileMenu" class="absolute left-4 right-4 top-[calc(100%+8px)] flex flex-col gap-4 rounded-xl bg-white p-5 text-sm shadow-xl md:hidden opacity-0 invisible transition-all duration-300 origin-top transform scale-95 border border-gray-100">
+                @guest
+                    <a href="/#sop" class="font-bold text-gray-700 mobile-link">Syarat & Ketentuan</a>
+                    <a href="{{ route('auth') }}" class="font-bold text-gray-700 mobile-link">Buat Pesanan</a>
+                    <hr class="border-gray-100">
+                    <a href="{{ route('auth') }}" class="font-bold text-[#1B4965] mobile-link">Masuk / Daftar</a>
+                @endguest
 
-    <!-- Content Layer with Container - Linktree Style -->
-    <div class="relative z-10 min-h-screen md:flex md:items-start md:justify-center md:p-8 md:py-12">
-        <!-- Content Container - Full on Mobile, Rounded Card on Desktop -->
-        <div class="w-full md:max-w-lg md:rounded-3xl md:shadow-2xl md:overflow-hidden bg-white">
-            @yield('content')
-        </div>
+                @auth
+                    <a href="/booking" class="font-bold {{ request()->is('booking*') && !request()->is('booking-history*') ? 'text-[#1B4965]' : 'text-gray-700' }} mobile-link">Pesan Tiket</a>
+                    <a href="/booking-history" class="font-bold {{ request()->is('booking-history*') ? 'text-[#1B4965]' : 'text-gray-700' }} mobile-link">Riwayat Pesanan</a>
+                    <a href="/profile" class="font-bold {{ request()->is('profile*') ? 'text-[#1B4965]' : 'text-gray-700' }} mobile-link">Profil Saya</a>
+                    <hr class="border-gray-100">
+                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                        @csrf
+                        <button type="submit" class="font-bold text-red-500 w-full text-left">Keluar Akun</button>
+                    </form>
+                @endauth
+            </div>
+        </nav>
     </div>
+
+    <div class="relative z-10 min-h-screen {{ !request()->is('/') ? 'pt-28' : '' }}">
+        @yield('content')
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById('mobileMenuBtn');
+            const menu = document.getElementById('mobileMenu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+            
+            btn.addEventListener('click', () => {
+                if(menu.classList.contains('opacity-0')) {
+                    menu.classList.remove('opacity-0', 'invisible', 'scale-95');
+                    menu.classList.add('opacity-100', 'visible', 'scale-100');
+                } else {
+                    menu.classList.add('opacity-0', 'invisible', 'scale-95');
+                    menu.classList.remove('opacity-100', 'visible', 'scale-100');
+                }
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    menu.classList.add('opacity-0', 'invisible', 'scale-95');
+                    menu.classList.remove('opacity-100', 'visible', 'scale-100');
+                });
+            });
+        });
+    </script>
+    
     @stack('scripts')
 </body>
 
