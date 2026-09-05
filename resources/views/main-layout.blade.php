@@ -62,7 +62,7 @@
         </nav>
     </div>
 
-    <div class="relative z-10 min-h-screen {{ !request()->is('/') ? 'pt-28' : '' }}">
+    <div class="relative z-10 min-h-screen {{ !request()->is('/') ? '' : '' }}">
         @yield('content')
     </div>
 

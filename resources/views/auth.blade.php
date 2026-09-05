@@ -4,7 +4,7 @@
     <div class="bg-gray-50 min-h-screen font-sans text-gray-900 pb-32">
         
         <!-- WRAPPER UTAMA (Memastikan Header & Card sejajar dan berada persis di tengah) -->
-        <div class="w-full max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-24">
             
             <!-- Header (Link Kembali) -->
             <div class="flex items-center justify-between mb-6 opacity-0 animate-enter">

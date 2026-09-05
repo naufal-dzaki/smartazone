@@ -4,7 +4,7 @@
     <div class="bg-gray-50 min-h-screen font-sans text-gray-900 pb-32">
 
         <!-- HEADER SECTION -->
-        <section class="bg-[#1B4965] px-5 py-14 text-white sm:px-8 relative overflow-hidden">
+        <section class="bg-[#1B4965] px-5 pb-14 pt-24 text-white sm:px-8 relative overflow-hidden">
             <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
             <div class="mx-auto max-w-6xl relative z-10 animate-enter">
                 <p class="mb-3 text-sm font-bold uppercase tracking-[.2em] text-white/60">Akun Pendaki</p>
