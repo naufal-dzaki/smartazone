@@ -22,7 +22,10 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
+          docker build \
+            --build-arg VITE_PUSHER_APP_KEY="${{ secrets.VITE_PUSHER_APP_KEY }}" \
+            --build-arg VITE_PUSHER_APP_CLUSTER="ap1" \
+            -t ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest .
 
       - name: Push image to GHCR
         run: |
