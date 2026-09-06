@@ -31,6 +31,16 @@ jobs:
         run: |
           docker push ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
 
+      # [BARU] Menyalin file konfigurasi terbaru dari GitHub ke VPS
+      - name: Copy compose and config files to VPS
+        uses: appleboy/scp-action@v0.1.4
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "docker-compose.yml,docker/nginx/default.conf"
+          target: "/var/www/smartazone"
+
       - name: Deploy ke VPS via SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -40,16 +50,23 @@ jobs:
           script: |
             cd /var/www/smartazone
             
+            # Login ke GHCR di VPS
             echo "${{ secrets.REGISTRY_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
             
+            # Tarik image terbaru yang barusan di-push
             docker compose pull
 
-            docker create --name temp_php ghcr.io/naufal-dzaki/smartazone:latest
-
-            docker cp temp_php:/var/www/public ./public
-
+            # Update folder public untuk Nginx (Hapus yang lama, copy yang baru dari image)
+            rm -rf ./public
+            docker create --name temp_php ghcr.io/${{ env.IMAGE_NAME }}:latest
+            docker cp temp_php:/var/www/public ./
             docker rm temp_php
             
+            # Restart container menggunakan konfigurasi dan image terbaru
             docker compose up -d --force-recreate
             
+            # [BARU] Bersihkan cache view dan config Laravel (Gunakan -T agar jalan di CI/CD)
+            docker compose exec -T php php artisan optimize:clear
+            
+            # Bersihkan image lama yang sudah tidak terpakai untuk hemat storage VPS
             docker system prune -af
